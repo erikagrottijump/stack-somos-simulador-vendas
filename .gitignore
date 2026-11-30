@@ -1,0 +1,41 @@
+# Terraform
+**/.terraform/*
+**/.terraform-*/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Variáveis: só a configuração de implantações é versionada (sem segredos, ADR-0007)
+*.tfvars
+*.tfvars.json
+!implantacoes/**/*.tfvars
+
+# Observação: .terraform.lock.hcl DEVE ser versionado.
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Segredos
+.env
+*.pem
+*.key
+
+
+# estado local do bootstrap (por conta), gerado por scripts/tf.sh
+.estado-local/
+
+# Python
+__pycache__/
+**/.terraform-validacao/

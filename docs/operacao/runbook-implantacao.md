@@ -1,0 +1,71 @@
+# Runbook de implantação
+
+Sequência para colocar um cliente/ambiente no ar. **Todo `apply` é feito por uma pessoa da arquitetura, com o `plan` revisado** (PEND-013 define a automação futura).
+
+Pré-requisitos: Terraform >= 1.10, AWS CLI v2, bash, Python 3 e login SSO no perfil da conta do cliente (`aws sso login --profile <perfil>`).
+
+**Regra:** todo `apply` usa um plano salvo (`plan -out=`) aprovado pelo verificador de tags ([ADR-0009](../adr/0009-politica-de-tags-obrigatorias.md)).
+
+```bash
+export AWS_PROFILE=<perfil>
+aws sts get-caller-identity   # confirme a conta antes de qualquer comando
+```
+
+## 0. Arquivo do ambiente (único arquivo editado)
+1. Copie `implantacoes/_modelo/ambiente.tfvars` para `implantacoes/<cliente>/<ambiente>.tfvars`.
+2. Preencha as 4 seções: conta, **tags obrigatórias** (`Projeto`, `Cliente`, `Responsavel`), governança da conta e ambiente. **O prefixo não pode mudar depois do bootstrap.**
+3. Rode `python3 scripts/prontidao.py <arquivo>` e resolva tudo o que estiver em **BLOQUEANTES**. O `scripts/tf.sh ... plan` repete essa verificação e cancela o plan se houver bloqueio.
+
+```bash
+A=implantacoes/<cliente>/<ambiente>.tfvars
+```
+
+## 1. Bootstrap do estado (1 vez por conta)
+```bash
+scripts/tf.sh $A bootstrap init
+scripts/tf.sh $A bootstrap plan -out=bootstrap.tfplan   # deve terminar em APROVADO (tags)
+scripts/tf.sh $A bootstrap apply bootstrap.tfplan
+```
+
+## 2. Governança da conta (1 vez por conta)
+```bash
+scripts/tf.sh $A conta init
+scripts/tf.sh $A conta plan -out=conta.tfplan
+scripts/tf.sh $A conta apply conta.tfplan
+```
+Os destinatários do orçamento recebem os alertas diretamente do AWS Budgets.
+
+## 3. Pré-requisitos manuais do ambiente
+| Item | Como |
+|---|---|
+| Client secret do OIDC | Registrar a aplicação no IdP com redirect `https://<dominio>/oauth2/idpresponse`. Criar o segredo: `aws secretsmanager create-secret --name <prefixo>/<ambiente>/oidc --secret-string '<client-secret>' --tags Key=Projeto,Value=<...> Key=Cliente,Value=<...> Key=Responsavel,Value=<...> Key=Ambiente,Value=<ambiente> Key=GerenciadoPor,Value=manual` e informar o ARN em `acesso.oidc.client_secret_arn` |
+| Domínio | Zona Route 53 nesta conta (`dominio.zona_route53_id`) **ou** certificado ACM já emitido (`dominio.certificado_arn_existente`) |
+
+## 4. Ambiente da aplicação
+```bash
+scripts/tf.sh $A aplicacao init
+scripts/tf.sh $A aplicacao plan -out=aplicacao.tfplan
+scripts/tf.sh $A aplicacao apply aplicacao.tfplan
+```
+
+### Primeiro deploy
+Sem nenhuma revisão implantada, a instância não responde ao health check. Com `tipo_verificacao_saude = "ELB"`, o ASG substituiria instâncias em loop. Por isso:
+1. No **primeiro** apply do ambiente, use `computacao = { tipo_verificacao_saude = "EC2", ... }`.
+2. Conclua os passos pós-apply abaixo e execute o pipeline com sucesso.
+3. Volte para `"ELB"` (ou remova a chave) e aplique de novo.
+
+### Pós-apply
+1. **Conexão com o repositório:** no console, abra Developer Tools → Settings → Connections, selecione `<prefixo>-<ambiente>-repo` (status `PENDING`) e clique em *Update pending connection* para autorizar no provedor Git.
+2. **Segredos da aplicação:** preencha os valores (output `segredos_aplicacao`):
+   `aws secretsmanager put-secret-value --secret-id <arn> --secret-string '<json>'`
+3. **Alarmes:** cada e-mail em `observabilidade.emails_alarme` precisa confirmar a inscrição do SNS.
+4. **DNS externo:** se o domínio não estiver no Route 53 desta conta, crie o CNAME `<dominio>` → output `alb_dns`.
+5. **Liberações de terceiros:** informe ao CRM os IPs do output `nat_ips_publicos`, se exigido.
+6. Execute o pipeline: `aws codepipeline start-pipeline-execution --name <prefixo>-<ambiente>-pipeline`.
+
+## Verificação
+- **Auditoria de tags** (somente leitura): `python3 scripts/auditar_tags.py --regiao <regiao>`. Não pode haver recurso do projeto em "NÃO CONFORME".
+- `https://<dominio>` redireciona para o login do IdP e, após login, carrega a aplicação.
+- Alvos saudáveis no target group `<prefixo>-<ambiente>-app`.
+- Logs da aplicação no log group `/<prefixo>-<ambiente>/aplicacao`.
+- Nenhum alarme em estado `ALARM`.

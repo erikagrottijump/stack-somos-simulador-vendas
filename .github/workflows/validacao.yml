@@ -1,0 +1,39 @@
+# Verifica as regras do repositório (CONTRIBUTING.md) em todo PR e push na main.
+# Não acessa a AWS: nenhuma credencial é necessária.
+name: Validação
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  regras:
+    name: Regras do repositório
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~1.10"
+          terraform_wrapper: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verificar regras (R2, R3, R4, R5, R6, R8, scripts e links)
+        run: python3 scripts/verificar_repositorio.py
+
+      - name: Prontidão dos arquivos de ambiente (informativo)
+        run: |
+          for arquivo in implantacoes/*/*.tfvars; do
+            case "$arquivo" in implantacoes/_modelo/*) continue ;; esac
+            echo "::group::$arquivo"
+            python3 scripts/prontidao.py "$arquivo" || true
+            echo "::endgroup::"
+          done

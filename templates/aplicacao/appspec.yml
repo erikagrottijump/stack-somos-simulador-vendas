@@ -1,0 +1,23 @@
+# CodeDeploy (EC2, in-place). Contrato: docs/contratos/contrato-aplicacao.md
+version: 0.0
+os: linux
+
+files:
+  - source: /
+    destination: /opt/aplicacao/revisao
+
+file_exists_behavior: OVERWRITE
+
+hooks:
+  ApplicationStop:
+    - location: scripts/parar.sh
+      timeout: 120
+      runas: root
+  ApplicationStart:
+    - location: scripts/iniciar.sh
+      timeout: 600
+      runas: root
+  ValidateService:
+    - location: scripts/validar.sh
+      timeout: 300
+      runas: root

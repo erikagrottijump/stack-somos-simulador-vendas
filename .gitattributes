@@ -1,0 +1,5 @@
+# Quebra de linha LF em todo o repositório (scripts rodam em Linux: EC2, CodeBuild, CI).
+* text=auto eol=lf
+*.sh  text eol=lf
+*.png binary
+*.pdf binary

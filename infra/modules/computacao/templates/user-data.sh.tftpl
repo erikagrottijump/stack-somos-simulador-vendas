@@ -1,0 +1,23 @@
+#!/bin/bash
+# Gerado pelo Terraform (módulo computacao). Não editar na instância: mudanças entram via launch template.
+set -euo pipefail
+
+# Runtime de contêiner
+dnf install -y docker ruby wget
+systemctl enable --now docker
+
+# Agente CodeDeploy
+cd /tmp
+wget -q "https://aws-codedeploy-${regiao}.s3.${regiao}.amazonaws.com/latest/install"
+chmod +x ./install
+./install auto
+systemctl enable --now codedeploy-agent
+
+# Contrato infra -> aplicação: docs/contratos/contrato-aplicacao.md
+install -d -m 0750 /etc/aplicacao
+cat > /etc/aplicacao/ambiente.env <<'EOF'
+%{ for chave, valor in variaveis ~}
+${chave}=${valor}
+%{ endfor ~}
+EOF
+chmod 0640 /etc/aplicacao/ambiente.env

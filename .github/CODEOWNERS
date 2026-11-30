@@ -1,0 +1,4 @@
+# Revisão obrigatória pela arquitetura (regra R11 do CONTRIBUTING.md).
+# Ativar em Settings > Branches > main: "Require review from Code Owners".
+# Pendente: incluir o usuário GitHub do Wesley Anjos ao lado de @erikagrottijump.
+*  @erikagrottijump

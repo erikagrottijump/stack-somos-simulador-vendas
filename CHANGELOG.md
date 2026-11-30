@@ -1,0 +1,56 @@
+# Changelog
+
+Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
+Mudanças em contratos de módulos (inputs/outputs) devem ser marcadas com **[CONTRATO]**.
+
+## [Não publicado]
+
+### Adicionado
+- Estrutura inicial do repositório, padrões de contribuição e rastreabilidade.
+- ADRs:
+  - 0001 (registro de decisões);
+  - 0002 (arquitetura enxuta);
+  - 0003 (Terraform);
+  - 0004 e 0005 (estado remoto; contas e ambientes), com status `Proposta`;
+  - 0006 (conta dedicada na organização Jump);
+  - 0007 (código white label e implantações por cliente);
+  - 0008 (baseline de governança).
+- Levantamento somente leitura da conta 314448366971 ([docs/arquitetura/levantamento-conta-2026-11-30.md](docs/arquitetura/levantamento-conta-2026-11-30.md)).
+- Módulos genéricos: `s3-bucket`, `rede`, `certificado`, `alb`, `computacao`, `banco-dados`, `ecr`, `segredos`, `cicd`, `observabilidade`.
+- Stacks `baseline-conta` e `aplicacao`.
+- `implantacoes/_modelo` e `implantacoes/somos`; `scripts/tf.sh`.
+- Modelos para o repositório da aplicação em `templates/aplicacao`: buildspec, appspec e scripts de deploy.
+- Contrato infra ↔ aplicação e runbook de implantação.
+- Pendências PEND-001 a PEND-020.
+- ADR-0009: política de tags obrigatórias (`Projeto`, `Cliente`, `CentroDeCusto`, `Responsavel` + automáticas), com `scripts/verificar_tags.py` (bloqueante no plan) e `scripts/auditar_tags.py` (auditoria na conta).
+- Tags nos recursos implícitos: route table principal e NACL padrão da VPC, log groups do RDS, segredo mestre do RDS e ENIs das instâncias.
+
+- ADR-0010: **arquivo único por ambiente** (`implantacoes/<cliente>/<ambiente>.tfvars`), lido pelas 3 stacks; `scripts/tf.sh <arquivo> <stack> <comando>` deriva o bucket e as chaves de estado.
+
+- ADR-0011: `CentroDeCusto` deixou de ser tag obrigatória (`Projeto`, `Cliente`, `Responsavel`).
+- `scripts/prontidao.py`: relatório do que falta antes de provisionar (bloqueante × provisório), por stack; executado antes de todo `plan`.
+- `implantacoes/somos/prd.tfvars` e dimensionamento de `dev.tfvars` conforme a estimativa de custos ([docs/custos/estimativa-2026-11-30.md](docs/custos/estimativa-2026-11-30.md)).
+- Módulo `banco-dados`: liga/desliga agendado opcional (EventBridge Scheduler).
+- Orçamento de US$ 470/mês com alertas para Erika e Wesley; alarmes para os mesmos e-mails.
+- `docs/estado-atual.md`: ponto de entrada do projeto.
+- Pendência PEND-021 (divergência de custo D1).
+
+- Regras numeradas R1 a R11 (`CONTRIBUTING.md`), contrato do arquivo de ambiente, `scripts/verificar_repositorio.py`, CI de validação no GitHub, template de PR e CODEOWNERS.
+
+### Alterado
+- README reescrito.
+- Contrato de módulos movido para `docs/contratos/contrato-modulos.md`.
+- `prd.tfvars`: a 2ª instância sobe **só sob demanda** (escalonamento por CPU), sem agendamento.
+- Repositório normalizado para LF (`.gitattributes`).
+- **[CONTRATO]** `baseline-conta`: as variáveis `orcamento`, `cloudtrail` e `habilitar_guardduty` foram agrupadas em `governanca_conta`.
+- `comum.tfvars`, `backend.hcl` e `baseline.tfvars` foram removidos (substituídos pelo arquivo único).
+- Bootstrap passou a usar estado local isolado por conta (`.estado-local/<conta>/`), executado via `scripts/tf.sh`.
+- **[CONTRATO]** `banco-dados`: a variável `sg_origem_ids` (lista) foi substituída por `sg_origem` (mapa de chave fixa).
+- **[CONTRATO]** Stacks e bootstrap: a variável `tags` passou a exigir `CentroDeCusto` e `Responsavel` (configurável por `tags_obrigatorias`).
+- `scripts/tf.sh apply` só aceita plano salvo.
+- `infra/bootstrap` passou a ser white label: prefixo e tags vêm das implantações; inclui `allowed_account_ids`.
+- Organização de pastas `infra/envs/` substituída por `infra/stacks/` + `implantacoes/` (ADR-0007).
+- `.gitignore` passou a versionar `implantacoes/**/*.tfvars` (sem segredos).
+
+### Nada provisionado
+- Nenhum `apply` foi executado. Validação feita só com `terraform validate` e `plan` de teste (estado local descartado).
