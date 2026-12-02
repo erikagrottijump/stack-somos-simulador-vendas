@@ -224,8 +224,11 @@ resource "aws_autoscaling_group" "aplicacao" {
   instance_refresh {
     strategy = "Rolling"
 
+    # Sobe a instância nova antes de encerrar a antiga: com 1 instância, evita indisponibilidade.
+    # A AWS limita a diferença entre os dois percentuais a 100.
     preferences {
-      min_healthy_percentage = 50
+      min_healthy_percentage = 100
+      max_healthy_percentage = 200
     }
   }
 

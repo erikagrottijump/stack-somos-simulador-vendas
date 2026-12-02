@@ -18,7 +18,7 @@ Diagrama: "Aplicação e motor de cálculo" (Auto Scaling group, EC2). [ADR-0002
   - S3: bucket de documentos e leitura de revisões no bucket de artefatos;
   - Secrets Manager: leitura apenas dos segredos listados.
 - Todas as tags do provider propagam para instâncias, volumes e interfaces de rede.
-- Mudanças no launch template disparam instance refresh com 50% de capacidade mínima saudável.
+- Mudanças no launch template disparam instance refresh que sobe a instância nova antes de encerrar a antiga (100% a 200% de capacidade saudável).
 
 ## Contrato com a aplicação
 Gera `/etc/aplicacao/ambiente.env` com as variáveis do [contrato da aplicação](../../../docs/contratos/contrato-aplicacao.md).
@@ -26,6 +26,7 @@ Gera `/etc/aplicacao/ambiente.env` com as variáveis do [contrato da aplicação
 ## Atenção
 - **Primeiro deploy:** sem uma revisão implantada, o health check do ALB falha e, com `tipo_verificacao_saude = "ELB"`, o ASG substitui instâncias em loop. Siga o [runbook](../../../docs/operacao/runbook-implantacao.md#primeiro-deploy).
 - Sem `ami_id`, cada AMI nova publicada pela AWS altera o launch template no próximo `apply`. Em produção, fixe `ami_id`.
+- **Instance refresh sem indisponibilidade:** use `capacidade.maxima` maior que `desejada`. A documentação da AWS não garante que a instância extra possa ultrapassar o máximo do grupo.
 
 <!-- BEGIN_TF_DOCS -->
 <!-- END_TF_DOCS -->

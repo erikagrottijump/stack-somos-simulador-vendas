@@ -34,10 +34,12 @@ Mudanças em contratos de módulos (inputs/outputs) devem ser marcadas com **[CO
 - Orçamento de US$ 470/mês com alertas para Erika e Wesley; alarmes para os mesmos e-mails.
 - `docs/estado-atual.md`: ponto de entrada do projeto.
 - Pendência PEND-021 (divergência de custo D1).
+- Pendência PEND-022 (AMI fixa de produção).
 
 - Regras numeradas R1 a R11 (`CONTRIBUTING.md`), contrato do arquivo de ambiente, `scripts/verificar_repositorio.py`, CI de validação no GitHub, template de PR e CODEOWNERS.
 
 ### Alterado
+- Módulo `computacao`: o instance refresh sobe a instância nova antes de encerrar a antiga (100% a 200% de capacidade saudável), para não derrubar ambientes com 1 instância.
 - README reescrito.
 - Contrato de módulos movido para `docs/contratos/contrato-modulos.md`.
 - `prd.tfvars`: a 2ª instância sobe **só sob demanda** (escalonamento por CPU), sem agendamento.
