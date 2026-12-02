@@ -63,6 +63,13 @@ Sem nenhuma revisão implantada, a instância não responde ao health check. Com
 5. **Liberações de terceiros:** informe ao CRM os IPs do output `nat_ips_publicos`, se exigido.
 6. Execute o pipeline: `aws codepipeline start-pipeline-execution --name <prefixo>-<ambiente>-pipeline`.
 
+## Alterar a capacidade de um ambiente existente
+O Terraform ignora `minima`, `maxima` e `desejada` depois que o Auto Scaling Group existe, para não desfazer os agendamentos. O `plan` **não mostra** essa mudança.
+1. Altere os valores no arquivo do ambiente (PR), para o arquivo continuar refletindo a realidade.
+2. **Com `agendamentos`:** altere também a capacidade nas ações agendadas e aplique. Vale a partir da próxima execução da agenda.
+3. **Sem `agendamentos`:** aplique direto no grupo:
+   `aws autoscaling update-auto-scaling-group --auto-scaling-group-name <prefixo>-<ambiente>-aplicacao --min-size <minima> --max-size <maxima>`
+
 ## Verificação
 - **Auditoria de tags** (somente leitura): `python3 scripts/auditar_tags.py --regiao <regiao>`. Não pode haver recurso do projeto em "NÃO CONFORME".
 - `https://<dominio>` redireciona para o login do IdP e, após login, carrega a aplicação.

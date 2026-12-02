@@ -91,7 +91,7 @@ Legenda: **Obr.** = obrigatório · **Stack** = `B` bootstrap, `C` conta, `A` ap
 | `tipo_instancia` | texto | `t3.medium` | Compatível com a arquitetura |
 | `ami_id` | texto | `null` (AL2023 mais recente) | Fixar em produção |
 | `volume_gb` | número | `30` | |
-| `minima` / `maxima` / `desejada` | número | `1` / `2` / `1` | `minima ≤ desejada ≤ maxima`. Instâncias além da mínima só sobem **sob demanda** (CPU) |
+| `minima` / `maxima` / `desejada` | número | `1` / `2` / `1` | `minima ≤ desejada ≤ maxima`. Instâncias além da mínima só sobem **sob demanda** (CPU). Valem na criação; depois, ver [runbook](../operacao/runbook-implantacao.md#alterar-a-capacidade-de-um-ambiente-existente) |
 | `cpu_alvo` | número (%) | `60` | Gatilho do escalonamento |
 | `tipo_verificacao_saude` | `ELB` \| `EC2` | `ELB` | `EC2` só até o primeiro deploy ([runbook](../operacao/runbook-implantacao.md#primeiro-deploy)) |
 | `agendamentos` | lista de `{nome, recorrencia, minima, maxima, desejada}` | `[]` | Cron unix, fuso America/Sao_Paulo. Ex.: desligar o dev à noite |

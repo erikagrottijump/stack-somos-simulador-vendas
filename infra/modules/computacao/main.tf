@@ -243,8 +243,10 @@ resource "aws_autoscaling_group" "aplicacao" {
   }
 
   lifecycle {
-    # A capacidade desejada é ajustada pelo escalonamento e pelos agendamentos.
-    ignore_changes = [desired_capacity]
+    # O escalonamento ajusta a capacidade desejada; os agendamentos ajustam as três.
+    # Sem isto, um apply fora do horário religaria um ambiente desligado pela agenda.
+    # Consequência: var.capacidade só vale na criação do grupo (ver README, Atenção).
+    ignore_changes = [min_size, max_size, desired_capacity]
   }
 }
 

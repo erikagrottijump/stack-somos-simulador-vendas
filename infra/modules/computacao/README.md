@@ -27,6 +27,7 @@ Gera `/etc/aplicacao/ambiente.env` com as variáveis do [contrato da aplicação
 - **Primeiro deploy:** sem uma revisão implantada, o health check do ALB falha e, com `tipo_verificacao_saude = "ELB"`, o ASG substitui instâncias em loop. Siga o [runbook](../../../docs/operacao/runbook-implantacao.md#primeiro-deploy).
 - Sem `ami_id`, cada AMI nova publicada pela AWS altera o launch template no próximo `apply`. Em produção, fixe `ami_id`.
 - **Instance refresh sem indisponibilidade:** use `capacidade.maxima` maior que `desejada`. A documentação da AWS não garante que a instância extra possa ultrapassar o máximo do grupo.
+- **Capacidade só vale na criação:** o Terraform ignora mudanças em `capacidade` depois que o grupo existe, para não desfazer os agendamentos. Para alterar um grupo existente, siga o [runbook](../../../docs/operacao/runbook-implantacao.md#alterar-a-capacidade-de-um-ambiente-existente). Mudanças em `agendamentos` continuam sendo aplicadas e valem a partir da próxima execução da agenda.
 
 <!-- BEGIN_TF_DOCS -->
 <!-- END_TF_DOCS -->

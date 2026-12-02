@@ -58,7 +58,7 @@ variable "volume_gb" {
 }
 
 variable "capacidade" {
-  description = "Capacidade do Auto Scaling Group."
+  description = "Capacidade do Auto Scaling Group na criação. Mudanças posteriores não são aplicadas pelo Terraform (ver README)."
   type = object({
     minima   = number
     maxima   = number
