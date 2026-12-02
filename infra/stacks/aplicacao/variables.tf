@@ -188,7 +188,7 @@ variable "armazenamento" {
   type = object({
     dias_expirar_versoes_documentos = optional(number, 90)
     dias_retencao_logs_alb          = optional(number, 90)
-    dias_retencao_artefatos         = optional(number, 180)
+    dias_retencao_artefatos         = optional(number) # nulo = nunca expira: instâncias novas baixam daqui a última revisão
   })
   default = {}
 }

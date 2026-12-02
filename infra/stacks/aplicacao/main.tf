@@ -42,6 +42,7 @@ module "bucket_documentos" {
   dias_expirar_versoes_antigas = var.armazenamento.dias_expirar_versoes_documentos
 }
 
+# Guarda a revisão em uso: o CodeDeploy a baixa em toda instância nova do ASG. Por isso não expira por idade (padrão).
 module "bucket_artefatos" {
   source = "../../modules/s3-bucket"
 

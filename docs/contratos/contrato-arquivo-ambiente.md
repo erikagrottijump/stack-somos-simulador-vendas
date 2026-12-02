@@ -113,7 +113,7 @@ Legenda: **Obr.** = obrigatório · **Stack** = `B` bootstrap, `C` conta, `A` ap
 |---|---|---|
 | `dias_expirar_versoes_documentos` | `90` | Versões antigas no bucket de documentos |
 | `dias_retencao_logs_alb` | `90` | |
-| `dias_retencao_artefatos` | `180` | Artefatos de CI/CD |
+| `dias_retencao_artefatos` | `null` (nunca expira) | Artefatos de CI/CD. Se definido, um período sem deploy maior que o prazo apaga a revisão em uso, e instâncias novas falham |
 
 ### `cicd`
 | Campo | Tipo | Obr. | Padrão | Regra |

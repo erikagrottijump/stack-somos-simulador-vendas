@@ -17,6 +17,7 @@ Diagrama: "Engenharia e implantação" (CodePipeline, CodeBuild, ECR, CodeDeploy
 ## Atenção
 - **Conexão com o repositório:** quando criada pelo módulo, fica `PENDING` até alguém autorizar no console (Developer Tools → Settings → Connections). Ver runbook.
 - Com 1 instância e `CodeDeployDefault.OneAtATime`, o deploy causa **indisponibilidade breve** (risco R4 da ADR-0002).
+- **Não expire a revisão em uso:** instâncias novas do ASG baixam a última revisão implantada do bucket de artefatos. Se ela for apagada, o deploy nessas instâncias falha e o ASG as substitui em loop.
 
 <!-- BEGIN_TF_DOCS -->
 <!-- END_TF_DOCS -->

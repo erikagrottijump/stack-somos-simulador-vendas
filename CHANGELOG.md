@@ -39,6 +39,7 @@ Mudanças em contratos de módulos (inputs/outputs) devem ser marcadas com **[CO
 - Regras numeradas R1 a R11 (`CONTRIBUTING.md`), contrato do arquivo de ambiente, `scripts/verificar_repositorio.py`, CI de validação no GitHub, template de PR e CODEOWNERS.
 
 ### Alterado
+- **[CONTRATO]** Stack `aplicacao`: `armazenamento.dias_retencao_artefatos` passa de 180 dias para `null` (nunca expira), para não apagar a revisão que as instâncias novas baixam.
 - **[CONTRATO]** Módulo `computacao`: `capacidade` (`minima`, `maxima`, `desejada`) passa a valer só na criação do grupo, para um `apply` fora do horário não religar ambientes desligados pela agenda. Alteração posterior: ver runbook.
 - Módulo `computacao`: o instance refresh sobe a instância nova antes de encerrar a antiga (100% a 200% de capacidade saudável), para não derrubar ambientes com 1 instância.
 - README reescrito.
