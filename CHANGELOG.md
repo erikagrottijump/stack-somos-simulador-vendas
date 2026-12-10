@@ -44,6 +44,12 @@ Mudanças em contratos de módulos (inputs/outputs) devem ser marcadas com **[CO
 - Regras numeradas R1 a R11 (`CONTRIBUTING.md`), contrato do arquivo de ambiente, `scripts/verificar_repositorio.py`, CI de validação no GitHub, template de PR e CODEOWNERS.
 
 ### Alterado
+- Ajustes da revisão:
+  - `somos/dev.tfvars` e `hml.tfvars`: `maxima = 2` (também no agendamento da manhã), para o instance refresh subir a instância nova antes de tirar a antiga;
+  - stack `conta`: versões antigas dos logs do CloudTrail expiram 30 dias depois de virarem não correntes;
+  - módulo `banco-dados`: snapshot final com nome único por instância e logs de consultas lentas sem os valores dos parâmetros (`log_parameter_max_length = 0`);
+  - módulo `computacao`: nomes e valores de `variaveis_ambiente` validados (sem quebra de linha);
+  - `templates/aplicacao`: `iniciar.sh` e `validar.sh` leem o `ambiente.env` linha a linha, sem `source`.
 - **[CONTRATO]** Datadog ([ADR-0013](docs/adr/0013-arquitetura-de-referencia-v4.md)), desligado até a PEND-024:
   - módulo `computacao`: nova entrada `datadog`; o agente é instalado no boot com a chave lida do Secrets Manager;
   - arquivo de ambiente: `observabilidade.datadog` (`habilitar`, `site`, `coletar_logs`), que cria o segredo `<prefixo>/<ambiente>/datadog`, e `governanca_conta.datadog` (`external_id`), que cria na stack `conta` a role de integração só de leitura (output `datadog_role_arn`);

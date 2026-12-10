@@ -37,7 +37,10 @@ module "bucket_cloudtrail" {
   nome                 = "${var.prefixo}-cloudtrail-${local.conta}-${var.regiao}"
   versionamento        = true
   dias_expirar_objetos = local.cloudtrail.retencao_dias
-  politicas_adicionais = [data.aws_iam_policy_document.cloudtrail_bucket[0].json]
+  # Ao expirar, o log vira versão antiga; sem esta regra ficaria guardado (e cobrado) para sempre.
+  # 30 dias: janela para recuperar uma exclusão acidental.
+  dias_expirar_versoes_antigas = 30
+  politicas_adicionais         = [data.aws_iam_policy_document.cloudtrail_bucket[0].json]
 }
 
 data "aws_iam_policy_document" "cloudtrail_bucket" {

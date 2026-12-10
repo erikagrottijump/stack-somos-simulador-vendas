@@ -2,10 +2,11 @@
 # Hook ApplicationStart: inicia a versão da imagem gerada pelo build.
 set -euo pipefail
 
-# Contrato da infraestrutura (gerado pelo Terraform no boot da instância).
-set -a
-source /etc/aplicacao/ambiente.env
-set +a
+# Contrato da infraestrutura (gerado pelo Terraform no boot da instância). Lido linha a linha,
+# sem interpretação do shell: o mesmo arquivo serve ao "docker --env-file", que não remove aspas.
+while IFS='=' read -r chave valor; do
+  [ -n "$chave" ] && export "$chave=$valor"
+done < /etc/aplicacao/ambiente.env
 
 # Imagem gerada pelo workflow de entrega (.github/workflows/entrega.yml).
 source /opt/aplicacao/revisao/imagem.env

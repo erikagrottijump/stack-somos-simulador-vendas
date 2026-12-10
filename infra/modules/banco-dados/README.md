@@ -13,6 +13,8 @@ Diagrama: "Persistência e documentos" (Amazon RDS PostgreSQL, Single-AZ, backup
 - Criptografado em repouso; TLS obrigatório (`rds.force_ssl = 1`).
 - Não acessível publicamente; entrada apenas dos security groups informados, na porta 5432.
 - Backups automáticos (1 a 35 dias), snapshot final obrigatório e proteção contra exclusão.
+- Snapshot final com nome único por instância (`<identificador>-final-<data de criação>`): recriar o banco não colide com o snapshot da instância anterior.
+- Consultas acima de 2 s vão para o log **sem os valores dos parâmetros** (`log_parameter_max_length = 0`). Valores escritos direto no SQL, sem parâmetros, ainda aparecem: a aplicação deve usar consultas parametrizadas (LGPD).
 - Upgrades de versão menor na janela de manutenção; upgrade de versão maior nunca é automático.
 - Logs `postgresql` e `upgrade` exportados para o CloudWatch, em log groups **criados pelo módulo** (com tags e retenção, em vez de criados automaticamente pelo RDS).
 

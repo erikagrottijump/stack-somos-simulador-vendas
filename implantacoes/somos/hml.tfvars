@@ -106,10 +106,10 @@ computacao = {
   tipo_instancia = "m7i.large" # PEND-012: estimativa; validar no teste de carga
   volume_gb      = 20
   minima         = 1
-  maxima         = 1
+  maxima         = 2 # folga para o instance refresh subir a nova antes de tirar a antiga
   desejada       = 1
   agendamentos = [
-    { nome = "liga-dias-uteis", recorrencia = "0 8 * * 1-5", minima = 1, maxima = 1, desejada = 1 },
+    { nome = "liga-dias-uteis", recorrencia = "0 8 * * 1-5", minima = 1, maxima = 2, desejada = 1 },
     { nome = "desliga-noite", recorrencia = "0 18 * * 1-5", minima = 0, maxima = 0, desejada = 0 },
   ]
 }

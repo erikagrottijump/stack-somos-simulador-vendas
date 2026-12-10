@@ -17,7 +17,7 @@ O que a infraestrutura **garante** à aplicação e o que a aplicação **precis
 ## 2. O que a infraestrutura fornece
 
 ### Variáveis de ambiente do contêiner
-Origem: `/etc/aplicacao/ambiente.env`, gerado no boot da instância. São todas **não secretas**.
+Origem: `/etc/aplicacao/ambiente.env`, gerado no boot da instância. São todas **não secretas**. Formato `CHAVE=valor`, um por linha, **sem aspas**: o mesmo arquivo é usado pelo `docker --env-file`, que não as remove. Os scripts de deploy leem o arquivo linha a linha, sem `source`, para que espaços e caracteres especiais não sejam interpretados pelo shell.
 
 | Variável | Conteúdo |
 |---|---|

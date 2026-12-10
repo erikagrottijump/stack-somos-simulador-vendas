@@ -8,6 +8,7 @@ locals {
     {
       "rds.force_ssl"              = "1"    # conexões somente com TLS
       "log_min_duration_statement" = "2000" # registra consultas acima de 2s
+      "log_parameter_max_length"   = "0"    # sem valores de parâmetros nos logs (LGPD)
       "log_connections"            = "1"
       "log_disconnections"         = "1"
     },
@@ -90,14 +91,15 @@ resource "aws_db_instance" "this" {
   parameter_group_name   = aws_db_parameter_group.this.name
   ca_cert_identifier     = "rds-ca-rsa2048-g1"
 
-  backup_retention_period   = var.backup.retencao_dias
-  backup_window             = var.backup.janela_backup
-  maintenance_window        = var.backup.janela_manutencao
-  copy_tags_to_snapshot     = true
-  delete_automated_backups  = false
-  deletion_protection       = var.protecao_exclusao
-  skip_final_snapshot       = false
-  final_snapshot_identifier = "${local.identificador}-final"
+  backup_retention_period  = var.backup.retencao_dias
+  backup_window            = var.backup.janela_backup
+  maintenance_window       = var.backup.janela_manutencao
+  copy_tags_to_snapshot    = true
+  delete_automated_backups = false
+  deletion_protection      = var.protecao_exclusao
+  skip_final_snapshot      = false
+  # Nome único por instância: recriar o banco não colide com o snapshot final da anterior.
+  final_snapshot_identifier = "${local.identificador}-final-${formatdate("YYYYMMDDhhmmss", timestamp())}"
 
   auto_minor_version_upgrade  = true
   allow_major_version_upgrade = false
@@ -108,6 +110,11 @@ resource "aws_db_instance" "this" {
   performance_insights_retention_period = var.insights_desempenho ? 7 : null
 
   depends_on = [aws_cloudwatch_log_group.rds]
+
+  lifecycle {
+    # O nome do snapshot final é fixado na criação; timestamp() mudaria a cada plan.
+    ignore_changes = [final_snapshot_identifier]
+  }
 }
 
 # ---------------------------------------------------------------- Senha mestre (ADR-0012)

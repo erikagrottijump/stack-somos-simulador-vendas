@@ -8,7 +8,7 @@ Governança mínima da **conta**, aplicada uma vez por conta e antes de qualquer
 | Criptografia padrão de EBS | `aws_ebs_encryption_by_default` (região) | sem custo |
 | Block Public Access de S3 na conta | `aws_s3_account_public_access_block` | sem custo |
 | IAM Access Analyzer (acesso externo) | `aws_accessanalyzer_analyzer` | sem custo |
-| CloudTrail multi-região com validação de integridade | `aws_cloudtrail` + bucket | 1ª trilha sem custo; apenas armazenamento S3 |
+| CloudTrail multi-região com validação de integridade | `aws_cloudtrail` + bucket (logs expiram em `retencao_dias`; versões antigas, 30 dias depois) | 1ª trilha sem custo; apenas armazenamento S3 |
 | Orçamento mensal com alertas (real e previsão) | `aws_budgets_budget` | sem custo (2 primeiros orçamentos) |
 | GuardDuty | opcional, desligado por padrão | variável |
 

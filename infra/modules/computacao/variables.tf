@@ -140,4 +140,9 @@ variable "variaveis_ambiente" {
   description = "Variáveis não secretas gravadas em /etc/aplicacao/ambiente.env (contrato infra → aplicação)."
   type        = map(string)
   default     = {}
+
+  validation {
+    condition     = alltrue([for k, v in var.variaveis_ambiente : can(regex("^[A-Za-z_][A-Za-z0-9_]*$", k)) && !strcontains(v, "\n")])
+    error_message = "variaveis_ambiente: nomes só com letras, números e '_' (sem começar por número), e valores sem quebra de linha."
+  }
 }
