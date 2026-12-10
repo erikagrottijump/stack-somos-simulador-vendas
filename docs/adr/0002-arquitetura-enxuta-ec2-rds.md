@@ -1,6 +1,6 @@
 # ADR-0002: Arquitetura enxuta: EC2 com Auto Scaling + RDS Single-AZ
 
-- **Status:** Aceita
+- **Status:** Substituída por [ADR-0013](0013-arquitetura-de-referencia-v4.md) em 2026-12-10
 - **Data:** 2026-11-30
 - **Autores:** Erika Grotti, Wesley
 - **Revisores/aprovadores:** Arquitetura Jump; validação contratual a cargo do líder técnico e do agile

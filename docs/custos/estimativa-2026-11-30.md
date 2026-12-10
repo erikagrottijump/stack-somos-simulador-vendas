@@ -1,5 +1,7 @@
 # Estimativa de custos: 2026-11-30
 
+> **Substituída** pela [estimativa de 2026-12-09](estimativa-2026-12-09.md) (arquitetura v4.0, [ADR-0013](../adr/0013-arquitetura-de-referencia-v4.md)). Mantida como histórico.
+
 - **Fonte:** AWS Pricing Calculator, exportada em 2026-11-30 (us-east-1, On-Demand, sem custo inicial)
 - **Total estimado:** **US$ 468,02/mês**, ou US$ 5.616,24 em 12 meses
 - **Uso no código:** orçamento da conta (`governanca_conta.orcamento.valor_mensal_usd = 470`) e dimensionamento dos arquivos `implantacoes/somos/dev.tfvars` e `prd.tfvars`

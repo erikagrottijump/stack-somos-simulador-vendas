@@ -1,9 +1,9 @@
 # ADR-0013: Adotar a arquitetura de referência v4.0 (Multi-AZ e ferramentas corporativas)
 
-- **Status:** Proposta
+- **Status:** Aceita
 - **Data:** 2026-12-09
 - **Autores:** Wesley Anjos
-- **Revisores/aprovadores:** Erika Grotti (pendente); alinhamento contratual a cargo do líder técnico e do agile
+- **Revisores/aprovadores:** Erika Grotti (aprovada em 2026-12-10); alinhamento contratual a cargo do líder técnico e do agile
 - **Relacionados:** substitui a [ADR-0002](0002-arquitetura-enxuta-ec2-rds.md); [diagrama v4.0](../arquitetura/diagramas/arquitetura-aws-v4.webp); [estimativa de custos 2026-12-09](../custos/estimativa-2026-12-09.md); PEND-002, PEND-006, PEND-008, PEND-012, PEND-015, PEND-021, PEND-024 a PEND-028
 
 ## Contexto
@@ -61,7 +61,6 @@ Fica fora do desenho e continua como na ADR-0002: processamento assíncrono (SQS
   - **R3 continua:** PDFs e importações síncronos competem com o motor de cálculo. Com 2 instâncias o impacto é menor, mas a fila com worker segue não contratada.
   - `dev` e `hml` continuam Single-AZ e com 1 instância: podem ficar indisponíveis em deploy ou falha.
 - **Ações decorrentes:**
-  - Ao aceitar esta ADR: marcar a ADR-0002 como `Substituída por ADR-0013`.
   - Alinhamento contratual com o cliente: **líder técnico e agile** (fora do escopo deste repositório).
   - Novo orçamento da conta (PEND-027).
   - Implementação, em PRs separados: `prd.tfvars` (Multi-AZ, mínimo 2, NAT por zona); módulo `waf`; troca do CodePipeline pelo GitHub Actions (provedor OIDC na stack `conta`, role por ambiente, workflow modelo em `templates/aplicacao`, `[CONTRATO]`); Datadog (agente e integração); `implantacoes/somos/hml.tfvars`; documentação e diagrama.

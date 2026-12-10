@@ -2,7 +2,7 @@
 #  ARQUIVO ÚNICO DO AMBIENTE: SOMOS / prd (produção)
 #
 #  Este é o ÚNICO arquivo editado para provisionar este ambiente (ADR-0010).
-#  Arquitetura de referência v4.0 (ADR-0013, Proposta): Multi-AZ, 2 instâncias, NAT por zona.
+#  Arquitetura de referência v4.0 (ADR-0013): Multi-AZ, 2 instâncias, NAT por zona.
 #  Dimensionamento conforme a estimativa de custos: docs/custos/estimativa-2026-12-09.md
 #
 #    A=implantacoes/somos/prd.tfvars

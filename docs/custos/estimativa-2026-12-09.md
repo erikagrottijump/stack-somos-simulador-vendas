@@ -1,6 +1,6 @@
 # Estimativa de custos: 2026-12-09 (arquitetura v4.0)
 
-- **Status:** proposta, acompanha a [ADR-0013](../adr/0013-arquitetura-de-referencia-v4.md). Enquanto a ADR não for aceita, vale a [estimativa de 2026-11-30](estimativa-2026-11-30.md).
+- **Status:** vigente desde 2026-12-10, com a aceitação da [ADR-0013](../adr/0013-arquitetura-de-referencia-v4.md). Substitui a [estimativa de 2026-11-30](estimativa-2026-11-30.md).
 - **Base:** preços On-Demand de us-east-1, sem custo inicial, a partir dos valores unitários da [estimativa de 2026-11-30](estimativa-2026-11-30.md) (AWS Pricing Calculator). Itens novos (WAF, segundo NAT, Multi-AZ, ambiente hml) calculados pelos preços públicos e **ainda não conferidos na calculadora**.
 - **Total estimado:** **~US$ 982/mês** (~US$ 11.785 em 12 meses) com os 3 ambientes. Alternativa com 2× `m7i.large` na produção: **~US$ 820/mês**.
 - **Fora da estimativa:** licenças de GitHub (incluindo minutos do Actions), Veracode e Datadog; descontos das reservas e Savings Plans da Cogna (PEND-028).
