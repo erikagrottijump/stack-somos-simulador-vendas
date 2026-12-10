@@ -75,6 +75,7 @@ Legenda: **Obr.** = obrigatório · **Stack** = `B` bootstrap, `C` conta, `A` ap
 | `cidrs_permitidos` | lista de CIDR | Não | `["0.0.0.0/0"]` | Restringir a faixas corporativas quando possível |
 | `oidc` | objeto | Sim\* | — | IdP corporativo: `emissor`, `endpoint_autorizacao`, `endpoint_token`, `endpoint_userinfo`, `client_id`, `client_secret_arn` (+ `escopo`, `tempo_sessao_segundos`) |
 | `permitir_sem_autenticacao` | bool | Não | `false` | \*Só com `true` explícito o `oidc` pode ficar ausente |
+| `waf` | objeto | Não | ligado, `bloquear` | AWS WAF no ALB ([ADR-0013](../adr/0013-arquitetura-de-referencia-v4.md), [módulo](../../infra/modules/waf/)): `habilitar` (`true`), `modo` (`bloquear` \| `contar`), `limite_requisicoes_ip` (`10000` em 5 min), `regras_em_contagem` (`["SizeRestrictions_BODY"]`) |
 
 ### `aplicacao` ([contrato da aplicação](contrato-aplicacao.md))
 | Campo | Tipo | Padrão | Regra |

@@ -8,6 +8,14 @@ output "alb_dns" {
   value       = module.alb.alb_dns
 }
 
+output "waf" {
+  description = "Web ACL do ALB e log group das requisições avaliadas (nulo se o WAF estiver desligado)."
+  value = var.acesso.waf.habilitar ? {
+    web_acl_arn    = module.waf[0].web_acl_arn
+    log_group_nome = module.waf[0].log_group_nome
+  } : null
+}
+
 output "nat_ips_publicos" {
   description = "IPs de saída da aplicação (liberação em firewalls de terceiros, ex.: CRM)."
   value       = module.rede.nat_ips_publicos

@@ -8,6 +8,7 @@ Padrão de contrato: [docs/contratos/contrato-modulos.md](../../docs/contratos/c
 | [`rede`](rede/) | Detalhamento: VPC, subnets, NAT, flow logs | aplicacao |
 | [`certificado`](certificado/) | Acesso: ACM | aplicacao |
 | [`alb`](alb/) | Acesso: Application Load Balancer + OIDC | aplicacao |
+| [`waf`](waf/) | Acesso: AWS WAF no ALB ([ADR-0013](../../docs/adr/0013-arquitetura-de-referencia-v4.md)) | aplicacao |
 | [`computacao`](computacao/) | Aplicação: EC2 + Auto Scaling Group | aplicacao |
 | [`banco-dados`](banco-dados/) | Persistência: RDS PostgreSQL | aplicacao |
 | [`ecr`](ecr/) | Engenharia: Amazon ECR | aplicacao |

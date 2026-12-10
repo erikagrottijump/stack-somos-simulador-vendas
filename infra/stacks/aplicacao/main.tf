@@ -117,6 +117,18 @@ module "alb" {
   depends_on = [module.bucket_logs] # política de entrega de logs antes do ALB
 }
 
+module "waf" {
+  source = "../../modules/waf"
+  count  = var.acesso.waf.habilitar ? 1 : 0
+
+  nome_base             = local.nome_base
+  alb_arn               = module.alb.alb_arn
+  modo                  = var.acesso.waf.modo
+  limite_requisicoes_ip = var.acesso.waf.limite_requisicoes_ip
+  regras_em_contagem    = var.acesso.waf.regras_em_contagem
+  retencao_logs_dias    = var.observabilidade.retencao_logs_dias
+}
+
 resource "aws_route53_record" "aplicacao" {
   count = var.dominio.zona_route53_id != null ? 1 : 0
 

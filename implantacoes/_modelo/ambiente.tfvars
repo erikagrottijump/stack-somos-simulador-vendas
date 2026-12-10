@@ -84,6 +84,7 @@ acesso = {
   #   client_id            = "..."
   #   client_secret_arn    = "arn:aws:secretsmanager:..." # criado conforme runbook
   # }
+  # AWS WAF no ALB, ligado e bloqueando por padrão. Para só registrar: waf = { modo = "contar" }
 }
 
 aplicacao = {

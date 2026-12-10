@@ -105,7 +105,7 @@ variable "dominio" {
 }
 
 variable "acesso" {
-  description = "Controle de acesso de borda. PEND-006 (IdP)."
+  description = "Controle de acesso de borda. PEND-006 (IdP), ADR-0013 (WAF)."
   type = object({
     cidrs_permitidos = optional(list(string), ["0.0.0.0/0"])
     oidc = optional(object({
@@ -120,6 +120,12 @@ variable "acesso" {
     }))
     # Exige decisão explícita para expor a aplicação sem autenticação no ALB.
     permitir_sem_autenticacao = optional(bool, false)
+    waf = optional(object({ # AWS WAF no ALB (ADR-0013)
+      habilitar             = optional(bool, true)
+      modo                  = optional(string, "bloquear")                      # bloquear | contar
+      limite_requisicoes_ip = optional(number, 10000)                           # por IP, em 5 minutos
+      regras_em_contagem    = optional(list(string), ["SizeRestrictions_BODY"]) # CommonRuleSet: só contam
+    }), {})
   })
   default = {}
 

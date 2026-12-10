@@ -71,6 +71,18 @@ A senha é fixa ([ADR-0012](../adr/0012-senha-fixa-do-banco-fora-do-estado.md)).
    `aws autoscaling start-instance-refresh --auto-scaling-group-name <asg>`
 Faça em horário de pouco uso: entre o passo 2 e o 3, a aplicação pode recusar requisições.
 
+## Passar o WAF de "contar" para "bloquear"
+1. Com o ambiente em `acesso.waf.modo = "contar"`, use a aplicação normalmente (fluxos principais, uploads, importações).
+2. Procure requisições que seriam bloqueadas no log group do output `waf`:
+   ```
+   fields @timestamp, httpRequest.uri, terminatingRuleId, nonTerminatingMatchingRules.0.ruleId
+   | filter action = "COUNT" or ispresent(nonTerminatingMatchingRules.0.ruleId)
+   | sort @timestamp desc
+   ```
+   (CloudWatch Logs Insights.)
+3. Para cada falso positivo do `AWSManagedRulesCommonRuleSet`, inclua a regra em `acesso.waf.regras_em_contagem`.
+4. Troque para `modo = "bloquear"` (ou remova o campo) e aplique o plano.
+
 ## Alterar a capacidade de um ambiente existente
 O Terraform ignora `minima`, `maxima` e `desejada` depois que o Auto Scaling Group existe, para não desfazer os agendamentos. O `plan` **não mostra** essa mudança.
 1. Altere os valores no arquivo do ambiente (PR), para o arquivo continuar refletindo a realidade.

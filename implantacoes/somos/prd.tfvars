@@ -71,6 +71,7 @@ dominio = {
 acesso = {
   cidrs_permitidos = ["0.0.0.0/0"]
   # BLOQUEANTE PEND-006: IdP corporativo (OIDC). Mesmo bloco do dev, com o client de produção.
+  # WAF ligado e bloqueando (padrão, ADR-0013). Revisar no dev os logs em modo "contar" antes do go-live.
 }
 
 aplicacao = {

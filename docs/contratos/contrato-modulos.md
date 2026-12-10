@@ -35,4 +35,5 @@ rede ─────────► alb ◄──── certificado
 
 cicd ◄── ecr, bucket_artefatos, computacao (ASG), alb (target group)
 observabilidade ◄── alb (métricas), banco-dados (métricas)
+waf ◄── alb (web ACL associada ao ALB)
 ```

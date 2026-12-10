@@ -90,6 +90,8 @@ acesso = {
   #   client_id            = "..."
   #   client_secret_arn    = "arn:aws:secretsmanager:..." # criado conforme o runbook
   # }
+  # ADR-0013: no dev o WAF só registra, para revelar falsos positivos antes de bloquear em produção.
+  waf = { modo = "contar" }
 }
 
 aplicacao = {
