@@ -149,6 +149,7 @@ resource "aws_launch_template" "aplicacao" {
   user_data = base64encode(templatefile("${path.module}/templates/user-data.sh.tftpl", {
     regiao    = data.aws_region.atual.region
     variaveis = local.variaveis_ambiente
+    datadog   = var.datadog
   }))
 
   iam_instance_profile {

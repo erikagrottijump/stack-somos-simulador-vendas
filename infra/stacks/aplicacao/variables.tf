@@ -210,10 +210,15 @@ variable "cicd" {
 }
 
 variable "observabilidade" {
-  description = "Logs e alarmes."
+  description = "Logs, alarmes e Datadog (ADR-0013). PEND-024."
   type = object({
     emails_alarme      = optional(list(string), [])
     retencao_logs_dias = optional(number, 30)
+    datadog = optional(object({
+      habilitar    = optional(bool, false)
+      site         = optional(string, "datadoghq.com")
+      coletar_logs = optional(bool, false) # logs também no Datadog (custo em dobro)
+    }), {})
   })
   default = {}
 }

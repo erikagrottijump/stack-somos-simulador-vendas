@@ -54,6 +54,7 @@ governanca_conta = {
     retencao_dias = 365
   }
   habilitar_guardduty = false
+  # datadog = { external_id = "..." } # integração AWS do Datadog
 }
 
 
@@ -123,4 +124,5 @@ cicd = {
 
 observabilidade = {
   emails_alarme = ["time@exemplo.com.br"]
+  # datadog = { habilitar = true, site = "datadoghq.com", coletar_logs = false }
 }

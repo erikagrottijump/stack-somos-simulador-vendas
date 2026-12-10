@@ -15,9 +15,15 @@ aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS 
 docker pull "$IMAGEM_URI"
 
 docker rm -f aplicacao 2>/dev/null || true
+# Tags unificadas do Datadog (env, service, version): sem agente na instância, são ignoradas.
+VERSAO="${IMAGEM_URI##*:}"
 docker run -d \
   --name aplicacao \
   --restart unless-stopped \
+  --label com.datadoghq.tags.env="$APP_AMBIENTE" \
+  --label com.datadoghq.tags.service="${APP_SERVICO:-aplicacao}" \
+  --label com.datadoghq.tags.version="$VERSAO" \
+  -e DD_ENV="$APP_AMBIENTE" -e DD_SERVICE="${APP_SERVICO:-aplicacao}" -e DD_VERSION="$VERSAO" \
   -p "${APP_PORTA}:${APP_PORTA}" \
   --env-file /etc/aplicacao/ambiente.env \
   --log-driver awslogs \

@@ -107,6 +107,18 @@ variable "tipo_verificacao_saude" {
   }
 }
 
+variable "datadog" {
+  description = "Agente Datadog nas instâncias (ADR-0013). Nulo = sem agente. O segredo guarda só a chave de API e precisa estar em permissoes.segredos_arns."
+  type = object({
+    segredo_arn  = string
+    site         = string # ex.: datadoghq.com (US1), us5.datadoghq.com (US5)
+    ambiente     = string # tag env
+    servico      = string # tag service
+    coletar_logs = bool   # logs dos contêineres pelo agente, além do CloudWatch
+  })
+  default = null
+}
+
 variable "monitoramento_detalhado" {
   description = "Métricas EC2 em 1 minuto (custo adicional)."
   type        = bool

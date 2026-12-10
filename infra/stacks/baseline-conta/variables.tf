@@ -54,7 +54,7 @@ variable "tags_obrigatorias" {
 # ---------------------------------------------------------------- Governança (arquivo do ambiente, seção 3)
 
 variable "governanca_conta" {
-  description = "Governança da conta (ADR-0008): orçamento, CloudTrail, GuardDuty e provedor OIDC do GitHub Actions (ADR-0013)."
+  description = "Governança da conta (ADR-0008): orçamento, CloudTrail, GuardDuty, provedor OIDC do GitHub Actions e integração com o Datadog (ADR-0013)."
   type = object({
     orcamento = object({
       valor_mensal_usd   = number
@@ -68,6 +68,11 @@ variable "governanca_conta" {
     habilitar_guardduty = optional(bool, false)
     # Um por conta: false se a conta já tiver o provedor token.actions.githubusercontent.com.
     criar_provedor_oidc_github = optional(bool, true)
+    # Integração AWS do Datadog: role só de leitura de métricas. Nulo = sem integração. PEND-024.
+    datadog = optional(object({
+      external_id   = string                           # gerado no Datadog (Integrations -> AWS)
+      conta_datadog = optional(string, "464622532012") # conta AWS do Datadog (sites comerciais)
+    }))
   })
 
   validation {

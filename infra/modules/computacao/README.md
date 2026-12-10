@@ -1,7 +1,7 @@
 # Módulo `computacao`
 
 ## Responsabilidade
-EC2 em Auto Scaling Group (Amazon Linux 2023 + Docker + agente CodeDeploy) que roda a aplicação em contêiner: frontend, APIs e motor de cálculo.
+EC2 em Auto Scaling Group (Amazon Linux 2023 + Docker + agente CodeDeploy + agente Datadog opcional) que roda a aplicação em contêiner: frontend, APIs e motor de cálculo.
 Inclui launch template, role IAM, security group, escalonamento por CPU e agendamentos de capacidade.
 **Não cria:** a imagem da aplicação, o deploy (módulo `cicd`) nem par de chaves SSH.
 
@@ -17,6 +17,7 @@ Diagrama: "Aplicação e motor de cálculo" (Auto Scaling group, EC2). [ADR-0002
   - CloudWatch Logs: escrita no log group da aplicação;
   - S3: bucket de documentos e leitura de revisões no bucket de artefatos;
   - Secrets Manager: leitura apenas dos segredos listados.
+- **Datadog** (opcional, `datadog`, [ADR-0013](../../../docs/adr/0013-arquitetura-de-referencia-v4.md)): o agente é instalado no boot com a chave lida do segredo informado, sem gravá-la no script nem no log. Segredo sem valor: a instância sobe sem o agente. Tags `env`, `service` e `ambiente`; com `coletar_logs`, também os logs dos contêineres (depende do *dual logging* do Docker, padrão desde a versão 20.10).
 - Todas as tags do provider propagam para instâncias, volumes e interfaces de rede.
 - Mudanças no launch template disparam instance refresh que sobe a instância nova antes de encerrar a antiga (100% a 200% de capacidade saudável).
 

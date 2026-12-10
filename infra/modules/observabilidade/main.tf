@@ -80,6 +80,49 @@ resource "aws_cloudwatch_metric_alarm" "this" {
   ok_actions          = [aws_sns_topic.alarmes.arn]
 }
 
+# Aplicação fora do ar: nenhuma instância saudável enquanto o ASG deveria ter alguma.
+# Com o ASG em 0 (ex.: dev desligado à noite) o alarme não dispara.
+resource "aws_cloudwatch_metric_alarm" "sem_alvos_saudaveis" {
+  alarm_name          = "${var.nome_base}-alb-sem-alvos-saudaveis"
+  alarm_description   = "Nenhuma instância saudável no target group com o Auto Scaling Group ligado: aplicação fora do ar"
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  threshold           = 1
+  evaluation_periods  = var.limiares.sem_alvos_minutos
+  datapoints_to_alarm = var.limiares.sem_alvos_minutos
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = [aws_sns_topic.alarmes.arn]
+  ok_actions          = [aws_sns_topic.alarmes.arn]
+
+  metric_query {
+    id          = "fora_do_ar"
+    expression  = "IF(desejada > 0 AND FILL(saudaveis, 0) < 1, 1, 0)"
+    label       = "Fora do ar"
+    return_data = true
+  }
+
+  metric_query {
+    id = "saudaveis"
+    metric {
+      namespace   = "AWS/ApplicationELB"
+      metric_name = "HealthyHostCount"
+      dimensions  = local.dim_tg
+      stat        = "Minimum"
+      period      = 60
+    }
+  }
+
+  metric_query {
+    id = "desejada"
+    metric {
+      namespace   = "AWS/AutoScaling"
+      metric_name = "GroupDesiredCapacity"
+      dimensions  = { AutoScalingGroupName = var.asg_nome }
+      stat        = "Maximum"
+      period      = 60
+    }
+  }
+}
+
 resource "aws_cloudwatch_metric_alarm" "alb_latencia" {
   alarm_name          = "${var.nome_base}-alb-latencia-p95"
   alarm_description   = "Tempo de resposta p95 da aplicação acima do limiar"

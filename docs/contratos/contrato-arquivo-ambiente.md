@@ -46,6 +46,7 @@ Legenda: **Obr.** = obrigatório · **Stack** = `B` bootstrap, `C` conta, `A` ap
 | `cloudtrail.retencao_dias` | número | Não | `365` | C | |
 | `habilitar_guardduty` | bool | Não | `false` | C | Custo variável, fora do diagrama |
 | `criar_provedor_oidc_github` | bool | Não | `true` | C | Provedor OIDC do GitHub Actions ([ADR-0013](../adr/0013-arquitetura-de-referencia-v4.md)). `false` se a conta já o tiver; a stack `aplicacao` exige que exista |
+| `datadog` | `{external_id, conta_datadog}` | Não | `null` | C | Integração AWS do Datadog: role só de leitura de métricas. `external_id` vem do Datadog; `conta_datadog` padrão `464622532012` (sites comerciais) |
 
 ## 4. Ambiente
 
@@ -129,4 +130,5 @@ Legenda: **Obr.** = obrigatório · **Stack** = `B` bootstrap, `C` conta, `A` ap
 | Campo | Padrão | Regra |
 |---|---|---|
 | `emails_alarme` | `[]` | Cada e-mail precisa confirmar a inscrição no SNS |
-| `retencao_logs_dias` | `30` | Log group da aplicação |
+| `retencao_logs_dias` | `30` | Log group da aplicação e logs do WAF |
+| `datadog` | desligado | Agente Datadog ([ADR-0013](../adr/0013-arquitetura-de-referencia-v4.md), PEND-024): `habilitar` (`false`), `site` (`datadoghq.com`), `coletar_logs` (`false`; `true` envia os logs também ao Datadog, com custo em dobro). Ligado, cria o segredo `<prefixo>/<ambiente>/datadog` ([runbook](../operacao/runbook-implantacao.md#ligar-o-datadog)) |

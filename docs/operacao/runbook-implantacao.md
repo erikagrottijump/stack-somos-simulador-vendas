@@ -72,6 +72,16 @@ Uma vez por ambiente ([ADR-0013](../adr/0013-arquitetura-de-referencia-v4.md)). 
 4. **Produção:** em *Deployment protection rules*, ligue *Required reviewers* (aprovação manual) e restrinja *Deployment branches* a `main`.
 5. Nenhum secret de AWS: a role é assumida por OIDC e só aceita este repositório e este environment.
 
+## Ligar o Datadog
+Requer a conta do Datadog (PEND-024). [ADR-0013](../adr/0013-arquitetura-de-referencia-v4.md).
+1. **Integração AWS** (uma vez por conta): no Datadog, *Integrations → Amazon Web Services → Add AWS Account*, escolha a configuração manual com role e copie o *external ID*. No arquivo do ambiente, preencha `governanca_conta.datadog = { external_id = "..." }` e aplique a stack `conta`. Informe no Datadog a conta e o nome da role (output `datadog_role_arn`). Limite os serviços coletados aos usados (ALB, RDS, EC2, Auto Scaling, NAT, WAF) para reduzir o custo da API do CloudWatch.
+2. **Agente** (por ambiente): `observabilidade.datadog = { habilitar = true, site = "<site>" }` e aplique a stack `aplicacao`. Isso cria o segredo `<prefixo>/<ambiente>/datadog`.
+3. Grave a chave de API **como texto simples** (sem JSON), pelo console ou:
+   `aws secretsmanager put-secret-value --secret-id <prefixo>/<ambiente>/datadog --secret-string '<chave>'`
+4. Instâncias que subiram antes do passo 3 estão sem agente. Substitua-as:
+   `aws autoscaling start-instance-refresh --auto-scaling-group-name <asg>`
+5. Confira no Datadog (*Infrastructure → Hosts*) os hosts com as tags `env` e `service`.
+
 ## Trocar a senha do banco
 A senha é fixa ([ADR-0012](../adr/0012-senha-fixa-do-banco-fora-do-estado.md)). Para trocá-la, por exemplo após um vazamento:
 1. Incremente `banco.versao_senha` no arquivo do ambiente (ex.: de `1` para `2`).

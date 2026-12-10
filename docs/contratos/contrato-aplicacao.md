@@ -23,6 +23,7 @@ Origem: `/etc/aplicacao/ambiente.env`, gerado no boot da instância. São todas 
 |---|---|
 | `AWS_REGION` | Região AWS |
 | `APP_AMBIENTE` | Nome do ambiente (`dev`, `hml`, `prd`...) |
+| `APP_SERVICO` | Nome do serviço (prefixo do projeto), usado na tag `service` do Datadog |
 | `APP_PORTA` | Porta que a aplicação deve escutar |
 | `APP_HEALTH_CHECK` | Caminho do health check |
 | `APP_LOG_GROUP` | Log group do CloudWatch |

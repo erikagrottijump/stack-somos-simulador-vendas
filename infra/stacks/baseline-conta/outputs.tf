@@ -18,6 +18,11 @@ output "provedor_oidc_github_arn" {
   value       = try(aws_iam_openid_connect_provider.github[0].arn, null)
 }
 
+output "datadog_role_arn" {
+  description = "Role da integração AWS do Datadog, a informar no Datadog (nulo se desabilitada)."
+  value       = try(aws_iam_role.datadog[0].arn, null)
+}
+
 output "orcamento_nome" {
   description = "Nome do orçamento mensal."
   value       = aws_budgets_budget.conta.name

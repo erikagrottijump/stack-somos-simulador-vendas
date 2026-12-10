@@ -115,6 +115,76 @@ resource "aws_iam_openid_connect_provider" "github" {
   client_id_list = ["sts.amazonaws.com"]
 }
 
+# ---------------------------------------------------------------- Datadog (ADR-0013)
+# O Datadog assume esta role (com external ID) para ler métricas do CloudWatch e metadados
+# dos recursos: ALB, RDS, WAF, NAT, EC2 e Auto Scaling. Só leitura, sem acesso a dados.
+
+data "aws_iam_policy_document" "confianca_datadog" {
+  count = var.governanca_conta.datadog != null ? 1 : 0
+
+  statement {
+    actions = ["sts:AssumeRole"]
+
+    principals {
+      type        = "AWS"
+      identifiers = ["arn:${local.particao}:iam::${var.governanca_conta.datadog.conta_datadog}:root"]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "sts:ExternalId"
+      values   = [var.governanca_conta.datadog.external_id]
+    }
+  }
+}
+
+resource "aws_iam_role" "datadog" {
+  count = var.governanca_conta.datadog != null ? 1 : 0
+
+  name               = "${var.prefixo}-datadog-integracao"
+  description        = "Integracao AWS do Datadog: leitura de metricas e metadados"
+  assume_role_policy = data.aws_iam_policy_document.confianca_datadog[0].json
+}
+
+data "aws_iam_policy_document" "datadog" {
+  statement {
+    sid = "Metricas"
+    actions = [
+      "cloudwatch:DescribeAlarms",
+      "cloudwatch:GetMetricData",
+      "cloudwatch:GetMetricStatistics",
+      "cloudwatch:ListMetrics",
+      "tag:GetResources",
+      "tag:GetTagKeys",
+      "tag:GetTagValues",
+    ]
+    resources = ["*"]
+  }
+
+  statement {
+    sid = "Metadados"
+    actions = [
+      "autoscaling:Describe*",
+      "ec2:Describe*",
+      "elasticloadbalancing:Describe*",
+      "rds:Describe*",
+      "rds:ListTagsForResource",
+      "wafv2:ListWebACLs",
+      "wafv2:GetWebACL",
+      "wafv2:ListTagsForResource",
+    ]
+    resources = ["*"]
+  }
+}
+
+resource "aws_iam_role_policy" "datadog" {
+  count = var.governanca_conta.datadog != null ? 1 : 0
+
+  name   = "leitura-metricas"
+  role   = aws_iam_role.datadog[0].id
+  policy = data.aws_iam_policy_document.datadog.json
+}
+
 # ---------------------------------------------------------------- Custos (diagrama: AWS Budgets)
 
 resource "aws_budgets_budget" "conta" {

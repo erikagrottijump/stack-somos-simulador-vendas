@@ -86,7 +86,8 @@ module "segredos" {
   source = "../../modules/segredos"
 
   caminho = "${var.prefixo}/${var.ambiente}"
-  nomes   = var.aplicacao.segredos
+  # "datadog": chave de API do agente (valor gravado fora do Terraform, ver runbook).
+  nomes = setunion(var.aplicacao.segredos, var.observabilidade.datadog.habilitar ? ["datadog"] : [])
 }
 
 # ================================================================ Acesso
@@ -154,6 +155,7 @@ module "observabilidade" {
   alb_arn_sufixo          = module.alb.alb_arn_sufixo
   target_group_arn_sufixo = module.alb.target_group_arn_sufixo
   banco_identificador     = module.banco_dados.identificador
+  asg_nome                = module.computacao.asg_nome
 }
 
 # ================================================================ Dados
@@ -197,6 +199,14 @@ module "computacao" {
   tipo_verificacao_saude = var.computacao.tipo_verificacao_saude
   agendamentos           = var.computacao.agendamentos
 
+  datadog = var.observabilidade.datadog.habilitar ? {
+    segredo_arn  = module.segredos.arns["datadog"]
+    site         = var.observabilidade.datadog.site
+    ambiente     = var.ambiente
+    servico      = var.prefixo
+    coletar_logs = var.observabilidade.datadog.coletar_logs
+  } : null
+
   capacidade = {
     minima   = var.computacao.minima
     maxima   = var.computacao.maxima
@@ -215,6 +225,7 @@ module "computacao" {
   variaveis_ambiente = merge(
     {
       APP_AMBIENTE          = var.ambiente
+      APP_SERVICO           = var.prefixo
       APP_HEALTH_CHECK      = var.aplicacao.caminho_health_check
       APP_LOG_GROUP         = module.observabilidade.log_group_nome
       APP_BUCKET_DOCUMENTOS = module.bucket_documentos.nome

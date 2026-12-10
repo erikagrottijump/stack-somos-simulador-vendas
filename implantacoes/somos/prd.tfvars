@@ -49,6 +49,8 @@ governanca_conta = {
     retencao_dias = 365
   }
   habilitar_guardduty = false # PEND-018
+  # PEND-024: integração AWS do Datadog. Descomentar com o external ID gerado no Datadog:
+  # datadog = { external_id = "..." }
 }
 
 
@@ -116,4 +118,6 @@ observabilidade = {
     "wesley.anjos@jumplabel.com.br",
   ]
   retencao_logs_dias = 90
+  # PEND-024: agente Datadog. Ligar quando a conta e a chave de API existirem (ver runbook).
+  # datadog = { habilitar = true, site = "datadoghq.com" }
 }

@@ -25,6 +25,7 @@ Usuários SOMOS → **Route 53** (DNS) → **ALB** (HTTPS com certificado **ACM*
 | Controles transversais | IAM | Menor privilégio | em cada módulo (roles por serviço) | Implementado |
 | Controles transversais | Secrets Manager | Credenciais (RDS, Zoho, OIDC) | `modules/segredos`, RDS gerenciado, `modules/alb` (OIDC) | Implementado |
 | Controles transversais | CloudWatch | Logs e métricas | `modules/observabilidade` | Implementado |
+| Engenharia e observabilidade | Datadog (fora da AWS) | Monitoramento, logs e alertas ([ADR-0013](../adr/0013-arquitetura-de-referencia-v4.md)) | agente em `modules/computacao`, integração em `stacks/baseline-conta` | Implementado, desligado (PEND-024) |
 | Controles transversais | CloudTrail | Auditoria AWS | `stacks/baseline-conta` | Implementado |
 | Controles transversais | AWS Budgets | Custos e alertas | `stacks/baseline-conta` | Implementado (PEND-017) |
 | Dados de entrada e interfaces | Zoho CRM (até 2 fluxos via API) | Integração externa | — (aplicação) | Fora do Terraform |

@@ -12,6 +12,30 @@ wget -q "https://aws-codedeploy-${regiao}.s3.${regiao}.amazonaws.com/latest/inst
 chmod +x ./install
 ./install auto
 systemctl enable --now codedeploy-agent
+%{ if datadog != null ~}
+
+# Agente Datadog (ADR-0013). A chave de API é lida do Secrets Manager pela role da instância
+# e nunca é gravada neste script nem no log de boot. Segredo vazio: o agente não é instalado.
+DD_API_KEY="$(aws secretsmanager get-secret-value --region "${regiao}" --secret-id "${datadog.segredo_arn}" \
+  --query SecretString --output text 2>/dev/null || true)"
+if [ -n "$DD_API_KEY" ] && [ "$DD_API_KEY" != "None" ]; then
+  DD_API_KEY="$DD_API_KEY" DD_SITE="${datadog.site}" DD_ENV="${datadog.ambiente}" \
+    DD_HOST_TAGS="service:${datadog.servico},ambiente:${datadog.ambiente}" \
+    bash -c "$(curl -fsSL https://install.datadoghq.com/scripts/install_script_agent7.sh)"
+  usermod -a -G docker dd-agent # métricas e logs dos contêineres
+%{ if datadog.coletar_logs ~}
+  cat >> /etc/datadog-agent/datadog.yaml <<'DDEOF'
+logs_enabled: true
+logs_config:
+  container_collect_all: true
+DDEOF
+%{ endif ~}
+  systemctl restart datadog-agent
+else
+  echo "AVISO: segredo do Datadog sem valor; agente nao instalado (ver runbook)." >&2
+fi
+unset DD_API_KEY
+%{ endif ~}
 
 # Contrato infra -> aplicação: docs/contratos/contrato-aplicacao.md
 install -d -m 0750 /etc/aplicacao

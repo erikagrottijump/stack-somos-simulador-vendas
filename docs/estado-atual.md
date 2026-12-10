@@ -7,7 +7,7 @@
 
 | Item | Situação |
 |---|---|
-| Arquitetura | Arquitetura de referência v4.0 ([ADR-0013](adr/0013-arquitetura-de-referencia-v4.md), substitui a [ADR-0002](adr/0002-arquitetura-enxuta-ec2-rds.md)), com [diagrama](arquitetura/diagramas/arquitetura-aws-v4.webp) e [custos](custos/estimativa-2026-12-09.md). Implementado: Multi-AZ, WAF e GitHub Actions. Falta: Datadog e ambiente hml |
+| Arquitetura | Arquitetura de referência v4.0 ([ADR-0013](adr/0013-arquitetura-de-referencia-v4.md), substitui a [ADR-0002](adr/0002-arquitetura-enxuta-ec2-rds.md)), com [diagrama](arquitetura/diagramas/arquitetura-aws-v4.webp) e [custos](custos/estimativa-2026-12-09.md). Implementado: Multi-AZ, WAF, GitHub Actions e Datadog (desligado até a PEND-024). Falta: ambiente hml |
 | Conta AWS | `somos-simulador-vendas` (314448366971), criada na organização Jump ([ADR-0006](adr/0006-conta-dedicada-organizacao-jump.md)), [levantamento inicial](arquitetura/levantamento-conta-2026-11-30.md) |
 | Código Terraform | Completo para toda a arquitetura, white label ([ADR-0007](adr/0007-codigo-white-label-e-implantacoes.md)) |
 | Configuração | Um arquivo por ambiente ([ADR-0010](adr/0010-arquivo-unico-por-ambiente.md)): [dev](../implantacoes/somos/dev.tfvars) e [prd](../implantacoes/somos/prd.tfvars) |

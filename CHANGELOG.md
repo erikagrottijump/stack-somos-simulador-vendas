@@ -43,6 +43,11 @@ Mudanças em contratos de módulos (inputs/outputs) devem ser marcadas com **[CO
 - Regras numeradas R1 a R11 (`CONTRIBUTING.md`), contrato do arquivo de ambiente, `scripts/verificar_repositorio.py`, CI de validação no GitHub, template de PR e CODEOWNERS.
 
 ### Alterado
+- **[CONTRATO]** Datadog ([ADR-0013](docs/adr/0013-arquitetura-de-referencia-v4.md)), desligado até a PEND-024:
+  - módulo `computacao`: nova entrada `datadog`; o agente é instalado no boot com a chave lida do Secrets Manager;
+  - arquivo de ambiente: `observabilidade.datadog` (`habilitar`, `site`, `coletar_logs`), que cria o segredo `<prefixo>/<ambiente>/datadog`, e `governanca_conta.datadog` (`external_id`), que cria na stack `conta` a role de integração só de leitura (output `datadog_role_arn`);
+  - aplicação: nova variável `APP_SERVICO`; o `iniciar.sh` aplica as tags `env`, `service` e `version` no contêiner.
+- **[CONTRATO]** Módulo `observabilidade`: nova entrada obrigatória `asg_nome` e alarme `alb-sem-alvos-saudaveis` (nenhuma instância saudável por 10 min com o ASG ligado).
 - **[CONTRATO]** Entrega pelo **GitHub Actions** no lugar do CodePipeline ([ADR-0013](docs/adr/0013-arquitetura-de-referencia-v4.md)):
   - módulo `cicd`: removidos CodePipeline, CodeBuild, CodeConnections e as entradas `repositorio`, `arquitetura`, `tipo_computacao_build`, `aprovacao_manual` e `retencao_logs_dias`; nova entrada `github` e role assumida por OIDC; outputs `pipeline_nome`, `conexao_arn` e `conexao_status` substituídos por `github_role_arn` e `prefixo_revisoes`;
   - arquivo de ambiente: `cicd` passa a ter `repositorio` e `github_environment` (saem `provedor_repositorio`, `repositorio_id`, `branch`, `conexao_arn`, `buildspec` e `aprovacao_manual`); aprovação manual e branch ficam no environment do GitHub;
