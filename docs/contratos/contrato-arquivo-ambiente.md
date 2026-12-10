@@ -102,7 +102,7 @@ Legenda: **Obr.** = obrigatório · **Stack** = `B` bootstrap, `C` conta, `A` ap
 | `versao_motor` | texto | `"17"` | Só a versão principal |
 | `classe_instancia` | texto | `db.t4g.medium` | |
 | `armazenamento_gb` / `armazenamento_maximo_gb` | número | `20` / `100` | Autoscaling de armazenamento até o máximo |
-| `multi_az` | bool | `false` | Risco R1 da [ADR-0002](../adr/0002-arquitetura-enxuta-ec2-rds.md) |
+| `multi_az` | bool | `false` | `true` em produção ([ADR-0013](../adr/0013-arquitetura-de-referencia-v4.md)); `false` aceita o risco R1 da [ADR-0002](../adr/0002-arquitetura-enxuta-ec2-rds.md) |
 | `nome_banco` | texto | `aplicacao` | |
 | `versao_senha` | número | `1` | Incrementar troca a senha do banco ([ADR-0012](../adr/0012-senha-fixa-do-banco-fora-do-estado.md), [runbook](../operacao/runbook-implantacao.md#trocar-a-senha-do-banco)) |
 | `retencao_backup_dias` | 1–35 | `7` | |

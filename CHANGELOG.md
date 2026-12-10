@@ -43,6 +43,7 @@ Mudanças em contratos de módulos (inputs/outputs) devem ser marcadas com **[CO
 - Regras numeradas R1 a R11 (`CONTRIBUTING.md`), contrato do arquivo de ambiente, `scripts/verificar_repositorio.py`, CI de validação no GitHub, template de PR e CODEOWNERS.
 
 ### Alterado
+- `implantacoes/somos/prd.tfvars` conforme a arquitetura v4.0 ([ADR-0013](docs/adr/0013-arquitetura-de-referencia-v4.md)): RDS Multi-AZ, 2 instâncias fixas (1 por zona) e até 3 com escalonamento, 1 NAT Gateway por zona.
 - **[CONTRATO]** Aplicação: a senha do banco (`BANCO_SEGREDO_ARN`, segredo `<prefixo>/<ambiente>/banco`) deixa de ser rotacionada pelo RDS. É fixa, gerada pelo Terraform, e só muda quando `banco.versao_senha` é incrementada.
 - **[CONTRATO]** Arquivo de ambiente: novo campo `banco.versao_senha` (padrão `1`). Módulo `banco-dados`: novas entradas `versao_senha` e `nome_segredo`; o segredo mestre passa a ser criado pelo Terraform.
 - Terraform mínimo: 1.11 (atributos write-only); novo provider `hashicorp/random` (>= 3.7).
