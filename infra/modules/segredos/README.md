@@ -2,7 +2,7 @@
 
 ## Responsabilidade
 Cria os segredos da aplicação no Secrets Manager (ex.: credenciais do CRM), **sem valor**.
-**Não cria:** o segredo do banco (gerenciado pelo RDS) nem o client secret do OIDC (pré-requisito manual, ver runbook).
+**Não cria:** o segredo do banco (criado pelo módulo `banco-dados`) nem o client secret do OIDC (pré-requisito manual, ver runbook).
 
 ## Rastreabilidade
 Diagrama: "Controles transversais" (Secrets Manager: credenciais).

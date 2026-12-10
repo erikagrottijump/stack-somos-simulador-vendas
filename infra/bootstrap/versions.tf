@@ -1,6 +1,6 @@
 terraform {
   # >= 1.10: lock nativo do backend S3 (use_lockfile). Ver ADR-0004.
-  required_version = ">= 1.10.0"
+  required_version = ">= 1.11.0"
 
   required_providers {
     aws = {

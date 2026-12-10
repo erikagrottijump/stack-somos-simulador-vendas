@@ -55,9 +55,21 @@ variable "nome_banco" {
 }
 
 variable "usuario_mestre" {
-  description = "Usuário mestre. A senha é gerada e rotacionada pelo RDS no Secrets Manager."
+  description = "Usuário mestre, usado também pela aplicação (ADR-0012). A senha é gerada pelo Terraform e gravada no segredo."
   type        = string
   default     = "app_admin"
+}
+
+variable "versao_senha" {
+  description = "Versão da senha mestre. Incrementar gera uma senha nova e a grava no segredo e no RDS (a aplicação precisa reler o segredo)."
+  type        = number
+  default     = 1
+}
+
+variable "nome_segredo" {
+  description = "Nome do segredo da senha mestre no Secrets Manager. Nulo = '<nome_base>-banco-mestre'."
+  type        = string
+  default     = null
 }
 
 variable "backup" {

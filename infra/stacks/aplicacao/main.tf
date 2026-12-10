@@ -159,6 +159,8 @@ module "banco_dados" {
   armazenamento_maximo_gb = var.banco.armazenamento_maximo_gb
   multi_az                = var.banco.multi_az
   nome_banco              = var.banco.nome_banco
+  versao_senha            = var.banco.versao_senha
+  nome_segredo            = "${var.prefixo}/${var.ambiente}/banco"
   protecao_exclusao       = var.banco.protecao_exclusao
   backup                  = { retencao_dias = var.banco.retencao_backup_dias }
   agenda                  = var.banco.agenda

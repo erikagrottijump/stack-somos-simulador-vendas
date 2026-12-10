@@ -29,12 +29,12 @@ Origem: `/etc/aplicacao/ambiente.env`, gerado no boot da instância. São todas 
 | `APP_BUCKET_DOCUMENTOS` | Bucket S3 de entradas, templates, PDFs e exportações |
 | `APP_SEGREDOS_PREFIXO` | Prefixo dos segredos da aplicação no Secrets Manager (ex.: `<prefixo>/<ambiente>/`) |
 | `BANCO_HOST`, `BANCO_PORTA`, `BANCO_NOME` | Conexão PostgreSQL |
-| `BANCO_SEGREDO_ARN` | Segredo (JSON `username`/`password`) gerenciado e **rotacionado** pelo RDS |
+| `BANCO_SEGREDO_ARN` | Segredo (JSON `username`/`password`) do usuário mestre. Senha **fixa**, gerada pelo Terraform ([ADR-0012](../adr/0012-senha-fixa-do-banco-fora-do-estado.md)) |
 | *(extras)* | `aplicacao.variaveis_extras` do `.tfvars` do ambiente |
 
 ### Segredos
 - A aplicação lê segredos **em tempo de execução** via SDK, usando a role da instância. Nunca devem ir para disco, imagem ou variável de ambiente fixa.
-- A senha do banco é rotacionada pelo RDS, então a aplicação deve **reler o segredo ao falhar a autenticação**.
+- A senha do banco só muda quando a infraestrutura a troca ([runbook](../operacao/runbook-implantacao.md#trocar-a-senha-do-banco)). Mesmo assim, a aplicação deve **reler o segredo ao falhar a autenticação**; se não reler, precisa ser reiniciada após a troca.
 - Segredos da aplicação: `${APP_SEGREDOS_PREFIXO}<nome>`, com os nomes definidos em `aplicacao.segredos` (ex.: `crm`).
 
 ### Conexão com o banco

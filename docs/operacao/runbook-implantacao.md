@@ -2,7 +2,7 @@
 
 Sequência para colocar um cliente/ambiente no ar. **Todo `apply` é feito por uma pessoa da arquitetura, com o `plan` revisado** (PEND-013 define a automação futura).
 
-Pré-requisitos: Terraform >= 1.10, AWS CLI v2, bash, Python 3 e login SSO no perfil da conta do cliente (`aws sso login --profile <perfil>`).
+Pré-requisitos: Terraform >= 1.11, AWS CLI v2, bash, Python 3 e login SSO no perfil da conta do cliente (`aws sso login --profile <perfil>`).
 
 **Regra:** todo `apply` usa um plano salvo (`plan -out=`) aprovado pelo verificador de tags ([ADR-0009](../adr/0009-politica-de-tags-obrigatorias.md)).
 
@@ -62,6 +62,14 @@ Sem nenhuma revisão implantada, a instância não responde ao health check. Com
 4. **DNS externo:** se o domínio não estiver no Route 53 desta conta, crie o CNAME `<dominio>` → output `alb_dns`.
 5. **Liberações de terceiros:** informe ao CRM os IPs do output `nat_ips_publicos`, se exigido.
 6. Execute o pipeline: `aws codepipeline start-pipeline-execution --name <prefixo>-<ambiente>-pipeline`.
+
+## Trocar a senha do banco
+A senha é fixa ([ADR-0012](../adr/0012-senha-fixa-do-banco-fora-do-estado.md)). Para trocá-la, por exemplo após um vazamento:
+1. Incremente `banco.versao_senha` no arquivo do ambiente (ex.: de `1` para `2`).
+2. Gere e aplique o plano. O `plan` mostra a nova versão do segredo e a alteração do RDS, **sem a senha**. O Terraform grava a senha nova no segredo e depois no RDS.
+3. Novas conexões com a senha antiga passam a falhar. Se a aplicação não relê o segredo ao falhar a autenticação, reinicie as instâncias:
+   `aws autoscaling start-instance-refresh --auto-scaling-group-name <asg>`
+Faça em horário de pouco uso: entre o passo 2 e o 3, a aplicação pode recusar requisições.
 
 ## Alterar a capacidade de um ambiente existente
 O Terraform ignora `minima`, `maxima` e `desejada` depois que o Auto Scaling Group existe, para não desfazer os agendamentos. O `plan` **não mostra** essa mudança.

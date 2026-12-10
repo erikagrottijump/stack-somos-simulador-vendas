@@ -80,7 +80,7 @@ O `apply` só aceita um plano salvo e verificado.
 ## Início rápido
 
 **Pré-requisitos:**
-- Terraform >= 1.10;
+- Terraform >= 1.11 (atributos write-only, ADR-0012);
 - AWS CLI v2;
 - Python 3.8+;
 - bash (Git Bash no Windows);
@@ -122,7 +122,7 @@ Provisionamento completo, com `apply` e primeiro deploy: **[runbook de implanta�
 ├── templates/aplicacao/            buildspec, appspec e scripts para o repositório da APLICAÇÃO
 ├── docs/
 │   ├── estado-atual.md             COMECE AQUI: situação, prontidão, próximos passos
-│   ├── adr/                        decisões de arquitetura (ADR-0001 a 0011)
+│   ├── adr/                        decisões de arquitetura (ADR-0001 a 0013)
 │   ├── contratos/                  contratos: arquivo de ambiente, módulos, aplicação
 │   ├── arquitetura/                visão geral, diagrama, levantamento da conta
 │   ├── operacao/                   runbook de implantação

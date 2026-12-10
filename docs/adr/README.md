@@ -15,3 +15,5 @@ Processo: [ADR-0001](0001-registrar-decisoes-com-adr.md). Modelo: [0000-template
 | [0009](0009-politica-de-tags-obrigatorias.md) | Política de tags obrigatórias em todo recurso | Aceita (tabela de tags revisada pela 0011) | 2026-11-30 |
 | [0010](0010-arquivo-unico-por-ambiente.md) | Arquivo único por ambiente | Aceita | 2026-11-30 |
 | [0011](0011-revisao-das-tags-obrigatorias.md) | Revisão das tags obrigatórias: sem centro de custo | Aceita | 2026-11-30 |
+| [0012](0012-senha-fixa-do-banco-fora-do-estado.md) | Senha fixa do banco, gerada pelo Terraform e fora do estado | Proposta | 2026-12-03 |
+| [0013](0013-arquitetura-de-referencia-v4.md) | Adotar a arquitetura de referência v4.0 (Multi-AZ e ferramentas corporativas) | Proposta | 2026-12-09 |

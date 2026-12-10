@@ -1,5 +1,3 @@
-data "aws_default_tags" "atual" {}
-data "aws_region" "atual" {}
 
 locals {
   identificador   = "${var.nome_base}-banco"
@@ -73,9 +71,11 @@ resource "aws_db_instance" "this" {
   engine_version = var.versao_motor
   instance_class = var.classe_instancia
 
-  db_name                     = var.nome_banco
-  username                    = var.usuario_mestre
-  manage_master_user_password = true # senha gerada e rotacionada pelo RDS no Secrets Manager
+  db_name  = var.nome_banco
+  username = var.usuario_mestre
+  # Senha fixa, lida do segredo abaixo. Write-only: não fica no plano nem no estado (ADR-0012).
+  password_wo         = jsondecode(ephemeral.aws_secretsmanager_secret_version.mestre.secret_string)["password"]
+  password_wo_version = var.versao_senha
 
   allocated_storage     = var.armazenamento_gb
   max_allocated_storage = var.armazenamento_maximo_gb
@@ -110,26 +110,32 @@ resource "aws_db_instance" "this" {
   depends_on = [aws_cloudwatch_log_group.rds]
 }
 
-# O segredo da senha mestre é criado pelo próprio RDS, fora do Terraform, e não herda as tags do provider.
-# Aplica as tags obrigatórias via API (idempotente). Requer AWS CLI e bash no ambiente que executa o Terraform.
-resource "terraform_data" "tags_segredo_mestre" {
-  triggers_replace = {
-    segredo = aws_db_instance.this.master_user_secret[0].secret_arn
-    tags    = jsonencode(local.tags_segredo)
-  }
+# ---------------------------------------------------------------- Senha mestre (ADR-0012)
+# Fixa: só muda quando versao_senha é incrementada. Nunca fica no plano nem no estado:
+# a senha é gerada por recurso efêmero, gravada no segredo com atributo write-only e lida
+# de volta do segredo para o RDS. Assim o segredo é a fonte única e os dois nunca divergem,
+# mesmo se um apply falhar no meio.
 
-  provisioner "local-exec" {
-    interpreter = ["bash", "-c"]
-    command     = "aws secretsmanager tag-resource --region \"$REGIAO\" --secret-id \"$SEGREDO\" --tags \"$TAGS\""
-
-    environment = {
-      REGIAO  = data.aws_region.atual.region
-      SEGREDO = aws_db_instance.this.master_user_secret[0].secret_arn
-      TAGS    = jsonencode([for k, v in local.tags_segredo : { Key = k, Value = v }])
-    }
-  }
+ephemeral "random_password" "mestre" {
+  length  = 40
+  special = false # só letras e números: dispensa escape em URLs de conexão
 }
 
-locals {
-  tags_segredo = merge(data.aws_default_tags.atual.tags, { Name = "${local.identificador}-senha-mestre" })
+resource "aws_secretsmanager_secret" "mestre" {
+  name                    = coalesce(var.nome_segredo, "${local.identificador}-mestre")
+  description             = "Usuario e senha mestre do banco ${local.identificador}. Senha gerada pelo Terraform, fora do estado."
+  recovery_window_in_days = 7
+
+  tags = { Name = "${local.identificador}-senha-mestre" }
+}
+
+resource "aws_secretsmanager_secret_version" "mestre" {
+  secret_id                = aws_secretsmanager_secret.mestre.id
+  secret_string_wo         = jsonencode({ username = var.usuario_mestre, password = ephemeral.random_password.mestre.result })
+  secret_string_wo_version = var.versao_senha
+}
+
+ephemeral "aws_secretsmanager_secret_version" "mestre" {
+  secret_id  = aws_secretsmanager_secret.mestre.id
+  version_id = aws_secretsmanager_secret_version.mestre.version_id
 }

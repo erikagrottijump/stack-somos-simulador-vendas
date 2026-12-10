@@ -172,6 +172,7 @@ variable "banco" {
     armazenamento_maximo_gb = optional(number, 100)
     multi_az                = optional(bool, false)
     nome_banco              = optional(string, "aplicacao")
+    versao_senha            = optional(number, 1) # incrementar para trocar a senha (ADR-0012)
     retencao_backup_dias    = optional(number, 7)
     protecao_exclusao       = optional(bool, true)
     agenda = optional(object({ # liga/desliga agendado (ambientes não produtivos)

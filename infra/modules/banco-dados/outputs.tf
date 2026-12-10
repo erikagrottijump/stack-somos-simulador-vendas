@@ -19,8 +19,8 @@ output "nome_banco" {
 }
 
 output "segredo_mestre_arn" {
-  description = "ARN do segredo (gerenciado pelo RDS) com usuário e senha mestre."
-  value       = aws_db_instance.this.master_user_secret[0].secret_arn
+  description = "ARN do segredo (JSON username/password) com o usuário e a senha mestre. Senha fixa, fora do estado."
+  value       = aws_secretsmanager_secret.mestre.arn
 }
 
 output "sg_banco_id" {

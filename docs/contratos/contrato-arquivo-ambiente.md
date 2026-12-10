@@ -104,6 +104,7 @@ Legenda: **Obr.** = obrigatório · **Stack** = `B` bootstrap, `C` conta, `A` ap
 | `armazenamento_gb` / `armazenamento_maximo_gb` | número | `20` / `100` | Autoscaling de armazenamento até o máximo |
 | `multi_az` | bool | `false` | Risco R1 da [ADR-0002](../adr/0002-arquitetura-enxuta-ec2-rds.md) |
 | `nome_banco` | texto | `aplicacao` | |
+| `versao_senha` | número | `1` | Incrementar troca a senha do banco ([ADR-0012](../adr/0012-senha-fixa-do-banco-fora-do-estado.md), [runbook](../operacao/runbook-implantacao.md#trocar-a-senha-do-banco)) |
 | `retencao_backup_dias` | 1–35 | `7` | |
 | `protecao_exclusao` | bool | `true` | |
 | `agenda` | `{iniciar, parar, fuso}` | `null` | Cron do EventBridge (`cron(0 8 ? * MON-FRI *)`). Só para ambientes não produtivos |

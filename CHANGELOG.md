@@ -35,10 +35,17 @@ Mudanças em contratos de módulos (inputs/outputs) devem ser marcadas com **[CO
 - `docs/estado-atual.md`: ponto de entrada do projeto.
 - Pendência PEND-021 (divergência de custo D1).
 - Pendência PEND-022 (AMI fixa de produção).
+- ADR-0012 (`Proposta`): senha fixa do banco, gerada pelo Terraform e fora do plano e do estado (atributos write-only).
+- Pendência PEND-023 (execução das migrações de banco), já resolvida pela ADR-0012.
+- ADR-0013 (`Proposta`): arquitetura de referência v4.0, substituindo a ADR-0002, com o [diagrama v4.0](docs/arquitetura/diagramas/arquitetura-aws-v4.webp) e a [estimativa de custos de 2026-12-09](docs/custos/estimativa-2026-12-09.md).
+- Pendências PEND-024 a PEND-028 (Datadog, Veracode, ambiente hml, orçamento e reservas da Cogna).
 
 - Regras numeradas R1 a R11 (`CONTRIBUTING.md`), contrato do arquivo de ambiente, `scripts/verificar_repositorio.py`, CI de validação no GitHub, template de PR e CODEOWNERS.
 
 ### Alterado
+- **[CONTRATO]** Aplicação: a senha do banco (`BANCO_SEGREDO_ARN`, segredo `<prefixo>/<ambiente>/banco`) deixa de ser rotacionada pelo RDS. É fixa, gerada pelo Terraform, e só muda quando `banco.versao_senha` é incrementada.
+- **[CONTRATO]** Arquivo de ambiente: novo campo `banco.versao_senha` (padrão `1`). Módulo `banco-dados`: novas entradas `versao_senha` e `nome_segredo`; o segredo mestre passa a ser criado pelo Terraform.
+- Terraform mínimo: 1.11 (atributos write-only); novo provider `hashicorp/random` (>= 3.7).
 - **[CONTRATO]** Stack `aplicacao`: `armazenamento.dias_retencao_artefatos` passa de 180 dias para `null` (nunca expira), para não apagar a revisão que as instâncias novas baixam.
 - **[CONTRATO]** Módulo `computacao`: `capacidade` (`minima`, `maxima`, `desejada`) passa a valer só na criação do grupo, para um `apply` fora do horário não religar ambientes desligados pela agenda. Alteração posterior: ver runbook.
 - Módulo `computacao`: o instance refresh sobe a instância nova antes de encerrar a antiga (100% a 200% de capacidade saudável), para não derrubar ambientes com 1 instância.
