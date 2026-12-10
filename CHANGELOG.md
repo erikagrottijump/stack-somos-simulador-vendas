@@ -6,6 +6,7 @@ Mudanças em contratos de módulos (inputs/outputs) devem ser marcadas com **[CO
 ## [Não publicado]
 
 ### Adicionado
+- `implantacoes/somos/hml.tfvars`: ambiente de homologação separado do dev ([ADR-0013](docs/adr/0013-arquitetura-de-referencia-v4.md)), com o mesmo dimensionamento e o WAF bloqueando; o workflow modelo implanta o branch `release` no environment `hml`.
 - Estrutura inicial do repositório, padrões de contribuição e rastreabilidade.
 - ADRs:
   - 0001 (registro de decisões);

@@ -5,13 +5,14 @@
 #   - Nome igual a cicd.github_environment do arquivo do ambiente (padrão: o nome do ambiente, ex.: dev, prd).
 #   - Variáveis: copie do output "github_actions" da stack aplicacao
 #     (AWS_REGION, AWS_ROLE_ARN, ECR_REPOSITORIO, BUCKET_ARTEFATOS, PREFIXO_REVISOES, CODEDEPLOY_APLICACAO, CODEDEPLOY_GRUPO).
-#   - prd: "Required reviewers" (aprovação manual) e "Deployment branches" restrito a main.
+#   - Deployment branches: dev -> develop, hml -> release, prd -> main.
+#   - prd: "Required reviewers" (aprovação manual).
 # Nenhuma chave de acesso: a role é assumida por OIDC e só aceita este repositório + environment.
 name: entrega
 
 on:
   push:
-    branches: [develop, main]
+    branches: [develop, release, main]
   workflow_dispatch:
 
 permissions:
@@ -47,8 +48,8 @@ jobs:
   entrega:
     needs: [testes, seguranca]
     runs-on: ubuntu-latest # imagem x86_64; para arm64 (PEND-010) use ubuntu-24.04-arm
-    # develop -> dev; main -> prd. O environment define a role, as variáveis e a aprovação.
-    environment: ${{ github.ref_name == 'main' && 'prd' || 'dev' }}
+    # develop -> dev; release -> hml; main -> prd. O environment define a role, as variáveis e a aprovação.
+    environment: ${{ github.ref_name == 'main' && 'prd' || github.ref_name == 'release' && 'hml' || 'dev' }}
     permissions:
       contents: read
       id-token: write # token OIDC para assumir a role na AWS

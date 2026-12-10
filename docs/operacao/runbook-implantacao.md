@@ -69,7 +69,7 @@ Uma vez por ambiente ([ADR-0013](../adr/0013-arquitetura-de-referencia-v4.md)). 
 2. Em *Settings → Environments*, crie o environment com o nome de `github_actions.environment` (output da stack).
 3. Em *Environment variables*, crie cada variável do output `github_actions` (`AWS_REGION`, `AWS_ROLE_ARN`, `ECR_REPOSITORIO`, `BUCKET_ARTEFATOS`, `PREFIXO_REVISOES`, `CODEDEPLOY_APLICACAO`, `CODEDEPLOY_GRUPO`):
    `scripts/tf.sh $A aplicacao output github_actions`
-4. **Produção:** em *Deployment protection rules*, ligue *Required reviewers* (aprovação manual) e restrinja *Deployment branches* a `main`.
+4. Em *Deployment branches*, restrinja cada environment ao seu branch: `dev` → `develop`, `hml` → `release`, `prd` → `main`. **Produção:** em *Deployment protection rules*, ligue também *Required reviewers* (aprovação manual).
 5. Nenhum secret de AWS: a role é assumida por OIDC e só aceita este repositório e este environment.
 
 ## Ligar o Datadog

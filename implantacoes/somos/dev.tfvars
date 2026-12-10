@@ -1,8 +1,8 @@
 # =============================================================================
-#  ARQUIVO ÚNICO DO AMBIENTE: SOMOS / dev (desenvolvimento e homologação)
+#  ARQUIVO ÚNICO DO AMBIENTE: SOMOS / dev (desenvolvimento)
 #
 #  Este é o ÚNICO arquivo editado para provisionar este ambiente (ADR-0010).
-#  Dimensionamento conforme a estimativa de custos: docs/custos/estimativa-2026-11-30.md
+#  Dimensionamento conforme a estimativa de custos: docs/custos/estimativa-2026-12-09.md
 #
 #    A=implantacoes/somos/dev.tfvars
 #    python3 scripts/prontidao.py $A                            # o que falta antes de provisionar
@@ -66,7 +66,7 @@ governanca_conta = {
 # -----------------------------------------------------------------------------
 # 4. AMBIENTE (stack "aplicacao")
 # -----------------------------------------------------------------------------
-ambiente = "dev" # PEND-015: ambiente único de desenvolvimento e homologação (como na estimativa)
+ambiente = "dev" # homologação em ambiente próprio: hml.tfvars (ADR-0013)
 
 rede = {
   cidr_vpc         = "PEND-004" # CIDR sem sobreposição com a rede Cogna (ex.: "10.20.0.0/20")

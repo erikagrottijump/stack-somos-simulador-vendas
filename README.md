@@ -74,7 +74,8 @@ O `apply` só aceita um plano salvo e verificado.
 
 | Ambiente | Arquivo | Situação |
 |---|---|---|
-| SOMOS dev (desenvolvimento e homologação) | [`implantacoes/somos/dev.tfvars`](implantacoes/somos/dev.tfvars) | bootstrap e conta **prontos**; aplicação aguarda Git, CIDR, IdP e domínio |
+| SOMOS dev (desenvolvimento) | [`implantacoes/somos/dev.tfvars`](implantacoes/somos/dev.tfvars) | bootstrap e conta **prontos**; aplicação aguarda Git, CIDR, IdP e domínio |
+| SOMOS hml (homologação) | [`implantacoes/somos/hml.tfvars`](implantacoes/somos/hml.tfvars) | mesma conta do dev (provisório, PEND-026); aplicação aguarda as mesmas pendências do dev |
 | SOMOS prd (produção) | [`implantacoes/somos/prd.tfvars`](implantacoes/somos/prd.tfvars) | aguarda a definição da conta de produção, além das pendências do dev |
 
 ## Início rápido
@@ -117,7 +118,7 @@ Provisionamento completo, com `apply` e primeiro deploy: **[runbook de implanta�
 │   └── modules/                    10 módulos, cada um com contrato no README
 ├── implantacoes/                   CONFIGURAÇÃO: um arquivo por ambiente
 │   ├── _modelo/ambiente.tfvars     modelo para qualquer ambiente novo
-│   └── somos/                      dev.tfvars, prd.tfvars
+│   └── somos/                      dev.tfvars, hml.tfvars, prd.tfvars
 ├── scripts/                        execução e verificações (ver "Ferramentas")
 ├── templates/aplicacao/            workflow do GitHub Actions, appspec e scripts para o repositório da APLICAÇÃO
 ├── docs/

@@ -6,7 +6,8 @@
 implantacoes/
 ├── _modelo/ambiente.tfvars   ← copie este arquivo para criar qualquer ambiente novo
 └── somos/
-    ├── dev.tfvars            ← SOMOS, desenvolvimento e homologação
+    ├── dev.tfvars            ← SOMOS, desenvolvimento
+    ├── hml.tfvars            ← SOMOS, homologação
     └── prd.tfvars            ← SOMOS, produção
 ```
 
@@ -51,4 +52,5 @@ scripts/tf.sh $A aplicacao init && scripts/tf.sh $A aplicacao plan -out=aplicaca
 | Arquivo | Conta | Situação |
 |---|---|---|
 | [somos/dev.tfvars](somos/dev.tfvars) | 314448366971 | bootstrap e conta **prontos**; aplicacao bloqueada por PEND-002, 004, 006, 007 |
+| [somos/hml.tfvars](somos/hml.tfvars) | 314448366971 (provisório, PEND-026) | bootstrap e conta: os do dev; aplicacao bloqueada pelas mesmas pendências do dev |
 | [somos/prd.tfvars](somos/prd.tfvars) | PEND-015 | bloqueado: conta de produção indefinida (PEND-015), além das pendências do dev |

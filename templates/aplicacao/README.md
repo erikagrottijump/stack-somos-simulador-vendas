@@ -16,4 +16,4 @@ Pré-requisitos no repositório da aplicação:
 - Opcional: `scripts/testes.sh`, executado pelo job `testes`.
 - Um environment do GitHub por ambiente da AWS, com as variáveis do output `github_actions` da stack `aplicacao` ([runbook](../../docs/operacao/runbook-implantacao.md#configurar-o-github-actions)).
 
-Fluxo: push em `develop` implanta no environment `dev`; push em `main`, no `prd` (após aprovação, se configurada). Ajuste o mapeamento no campo `environment` do job `entrega` se os branches forem outros.
+Fluxo: push em `develop` implanta no environment `dev`; em `release`, no `hml`; em `main`, no `prd` (após aprovação, se configurada). Ajuste o mapeamento no campo `environment` do job `entrega` se os branches forem outros.
