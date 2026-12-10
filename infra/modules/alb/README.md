@@ -6,7 +6,7 @@ Application Load Balancer público com:
 - listener HTTPS (TLS 1.2/1.3) com autenticação OIDC opcional;
 - target group da aplicação e security group de entrada.
 
-**Não cria:** certificado (módulo `certificado`), registro DNS (stack) nem WAF (fora da arquitetura, risco R2 da ADR-0002).
+**Não cria:** certificado (módulo `certificado`), registro DNS (stack) nem WAF (módulo [`waf`](../waf/), [ADR-0013](../../../docs/adr/0013-arquitetura-de-referencia-v4.md)).
 
 ## Rastreabilidade
 Diagrama: "Acesso" (Application Load Balancer, entrada HTTPS e autenticação OIDC). PEND-006 (IdP), PEND-010 (porta e health check).

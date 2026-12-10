@@ -6,7 +6,7 @@ Inclui launch template, role IAM, security group, escalonamento por CPU e agenda
 **Não cria:** a imagem da aplicação, o deploy (módulo `cicd`) nem par de chaves SSH.
 
 ## Rastreabilidade
-Diagrama: "Aplicação e motor de cálculo" (Auto Scaling group, EC2). [ADR-0002](../../../docs/adr/0002-arquitetura-enxuta-ec2-rds.md) (risco R4). PEND-010 (runtime), PEND-012 (dimensionamento).
+Diagrama v4.0: "Amazon EC2" e "Auto Scaling group" (mínimo de 2 instâncias, 1 por zona, no prd) e "Datadog" (agente nas EC2). [ADR-0013](../../../docs/adr/0013-arquitetura-de-referencia-v4.md). PEND-010 (runtime), PEND-012 (dimensionamento), PEND-024 (Datadog).
 
 ## Garantias
 - **Sem SSH:** acesso administrativo apenas por SSM Session Manager.

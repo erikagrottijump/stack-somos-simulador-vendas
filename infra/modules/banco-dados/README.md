@@ -5,7 +5,7 @@ RDS PostgreSQL em subnets privadas de dados, com parameter group, subnet group e
 **Não cria:** schemas, usuários da aplicação nem migrações (responsabilidade da aplicação).
 
 ## Rastreabilidade
-Diagrama: "Persistência e documentos" (Amazon RDS PostgreSQL, Single-AZ, backups automáticos). [ADR-0002](../../../docs/adr/0002-arquitetura-enxuta-ec2-rds.md) (risco R1). PEND-008 (RTO/RPO), PEND-012 (classe).
+Diagrama v4.0: "RDS PostgreSQL" (primário e standby Multi-AZ, failover automático, backups automáticos). [ADR-0013](../../../docs/adr/0013-arquitetura-de-referencia-v4.md) (Multi-AZ no prd), [ADR-0012](../../../docs/adr/0012-senha-fixa-do-banco-fora-do-estado.md) (senha). PEND-008 (RTO/RPO), PEND-012 (classe).
 
 ## Garantias
 - **Senha fixa, fora do plano e do estado** ([ADR-0012](../../../docs/adr/0012-senha-fixa-do-banco-fora-do-estado.md)): gerada por `ephemeral "random_password"` (40 letras e números), gravada no segredo com `secret_string_wo` e lida de volta do segredo para o RDS com `password_wo`. O segredo é a fonte única.

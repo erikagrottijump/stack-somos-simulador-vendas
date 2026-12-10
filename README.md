@@ -33,18 +33,18 @@ Primeiro cliente: **SOMOS Educação (Cogna)**.
 
 ## Arquitetura
 
-Arquitetura **enxuta** (menor custo), aprovada na [ADR-0002](docs/adr/0002-arquitetura-enxuta-ec2-rds.md):
+Arquitetura de referência **v4.0** (Multi-AZ com ferramentas corporativas), aprovada na [ADR-0013](docs/adr/0013-arquitetura-de-referencia-v4.md):
 
-![Arquitetura AWS](docs/arquitetura/diagramas/arquitetura-aws-v2.png)
+![Arquitetura AWS v4.0](docs/arquitetura/diagramas/arquitetura-aws-v4.webp)
 
 | Camada | Serviços | Módulo |
 |---|---|---|
-| Acesso | Route 53, ACM, Application Load Balancer com autenticação OIDC no IdP corporativo | [`certificado`](infra/modules/certificado), [`alb`](infra/modules/alb) |
-| Aplicação | EC2 em Auto Scaling Group, contêiner com frontend, APIs e motor de cálculo | [`computacao`](infra/modules/computacao) |
-| Dados | RDS PostgreSQL, S3 (documentos, PDFs, exportações) | [`banco-dados`](infra/modules/banco-dados), [`s3-bucket`](infra/modules/s3-bucket) |
-| Rede | VPC em 3 camadas (pública, aplicação, dados) em 2 AZs, NAT, flow logs | [`rede`](infra/modules/rede) |
+| Acesso | Route 53, ACM, AWS WAF, Application Load Balancer com autenticação OIDC no Microsoft Entra ID | [`certificado`](infra/modules/certificado), [`waf`](infra/modules/waf), [`alb`](infra/modules/alb) |
+| Aplicação | EC2 em Auto Scaling Group (no prd, mínimo de 2, 1 por zona), contêiner com frontend, APIs e motor de cálculo | [`computacao`](infra/modules/computacao) |
+| Dados | RDS PostgreSQL (Multi-AZ no prd), S3 (documentos, PDFs, exportações) | [`banco-dados`](infra/modules/banco-dados), [`s3-bucket`](infra/modules/s3-bucket) |
+| Rede | VPC em 3 camadas (pública, aplicação, dados) em 2 AZs, NAT (1 por zona no prd), flow logs | [`rede`](infra/modules/rede) |
 | Entrega | GitHub Actions (OIDC) → ECR → CodeDeploy | [`cicd`](infra/modules/cicd), [`ecr`](infra/modules/ecr) |
-| Controles | IAM, Secrets Manager, CloudWatch, CloudTrail, Budgets | [`segredos`](infra/modules/segredos), [`observabilidade`](infra/modules/observabilidade), stack `conta` |
+| Controles | IAM, Secrets Manager, CloudWatch, CloudTrail, Budgets, Datadog (fora da AWS) | [`segredos`](infra/modules/segredos), [`observabilidade`](infra/modules/observabilidade), stack `conta` |
 
 Detalhes e rastreabilidade de cada bloco do diagrama até o código: [visão geral](docs/arquitetura/visao-geral.md).
 
@@ -177,18 +177,18 @@ R2 a R8 são verificadas automaticamente por `scripts/verificar_repositorio.py`,
 
 - **Conta:** CloudTrail multi-região, criptografia padrão de EBS, bloqueio de acesso público ao S3, IAM Access Analyzer e orçamento com alertas ([ADR-0008](docs/adr/0008-baseline-de-governanca-da-conta.md)).
 - **Rede:** banco em subnets sem rota para a internet; security group padrão sem regras; flow logs.
-- **Acesso:** HTTPS com TLS 1.2+ e autenticação OIDC no ALB; sem SSH (Session Manager); IMDSv2 obrigatório.
-- **Dados:** RDS e S3 criptografados, TLS obrigatório no banco, senha do banco gerada e rotacionada pelo RDS (nunca passa pelo Terraform).
+- **Acesso:** AWS WAF no ALB, HTTPS com TLS 1.2+ e autenticação OIDC; sem SSH (Session Manager); IMDSv2 obrigatório; GitHub Actions sem chaves de acesso (OIDC).
+- **Dados:** RDS e S3 criptografados, TLS obrigatório no banco, senha do banco gerada pelo Terraform e fora do plano e do estado ([ADR-0012](docs/adr/0012-senha-fixa-do-banco-fora-do-estado.md)).
 - **Proteções do Terraform:** cada provider só opera na conta do arquivo (`allowed_account_ids`); o `apply` só aceita plano salvo e verificado.
 - **Rastreabilidade:** tags obrigatórias em todo recurso ([ADR-0009](docs/adr/0009-politica-de-tags-obrigatorias.md)); ECR com tags de imagem imutáveis.
 
 ## Custos
 
-Estimativa: **US$ 468,02/mês** (prod + dev/hml, AWS Pricing Calculator). Orçamento configurado: **US$ 470/mês**, com alertas por e-mail.
+Estimativa da v4.0: **~US$ 982/mês** On-Demand com dev, hml e prd (~US$ 817 com 2× `m7i.large` no prd), sem as licenças de GitHub, Veracode e Datadog. Orçamento configurado: **US$ 470/mês**, a revisar quando os 3 ambientes existirem (PEND-027).
 
-O dev só fica ligado em dias úteis, das 08h às 18h, e a segunda instância de produção só sobe sob demanda.
+Dev e hml só ficam ligados em dias úteis, das 08h às 18h. No prd, a terceira instância só sobe sob demanda.
 
-Mapeamento linha a linha e divergências: [estimativa de custos](docs/custos/estimativa-2026-11-30.md).
+Mapeamento linha a linha e divergências: [estimativa de custos](docs/custos/estimativa-2026-12-09.md).
 
 ## Documentação
 

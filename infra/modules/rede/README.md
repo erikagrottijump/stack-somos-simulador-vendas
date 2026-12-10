@@ -5,7 +5,7 @@ VPC em 3 camadas (pública, aplicação e dados) distribuídas em 2 ou 3 AZs. In
 **Não cria:** conectividade híbrida (VPN, Transit Gateway; PEND-005), endpoints de interface nem NACLs customizadas.
 
 ## Rastreabilidade
-Detalhamento de rede não representado no diagrama: PEND-004 (CIDR), PEND-011 (saída para internet). [ADR-0008](../../../docs/adr/0008-baseline-de-governanca-da-conta.md) (flow logs).
+Diagrama v4.0: VPC em 2 zonas, sub-redes pública, de aplicação e de dados, e NAT Gateway por zona no prd ([ADR-0013](../../../docs/adr/0013-arquitetura-de-referencia-v4.md)). PEND-004 (CIDR), PEND-011 (saída para internet). [ADR-0008](../../../docs/adr/0008-baseline-de-governanca-da-conta.md) (flow logs).
 
 ## Plano de endereçamento
 A VPC é dividida em 16 blocos iguais (`cidrsubnet(cidr, 4, n)`):
