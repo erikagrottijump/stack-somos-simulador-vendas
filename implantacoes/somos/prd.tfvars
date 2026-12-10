@@ -105,11 +105,9 @@ banco = {
   protecao_exclusao       = true
 }
 
+# Entrega pelo GitHub Actions (ADR-0013). Aprovação manual e branch main: no environment "prd" do GitHub.
 cicd = {
-  provedor_repositorio = "PEND-002"
-  repositorio_id       = "PEND-002"
-  branch               = "PEND-002" # ex.: "main"
-  aprovacao_manual     = true       # produção: deploy só com aprovação
+  repositorio = "PEND-002" # mesmo repositório do dev
 }
 
 observabilidade = {

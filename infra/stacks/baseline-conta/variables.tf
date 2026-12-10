@@ -54,7 +54,7 @@ variable "tags_obrigatorias" {
 # ---------------------------------------------------------------- Governança (arquivo do ambiente, seção 3)
 
 variable "governanca_conta" {
-  description = "Governança da conta (ADR-0008): orçamento, CloudTrail e GuardDuty."
+  description = "Governança da conta (ADR-0008): orçamento, CloudTrail, GuardDuty e provedor OIDC do GitHub Actions (ADR-0013)."
   type = object({
     orcamento = object({
       valor_mensal_usd   = number
@@ -66,6 +66,8 @@ variable "governanca_conta" {
       retencao_dias = optional(number, 365)
     }), {})
     habilitar_guardduty = optional(bool, false)
+    # Um por conta: false se a conta já tiver o provedor token.actions.githubusercontent.com.
+    criar_provedor_oidc_github = optional(bool, true)
   })
 
   validation {

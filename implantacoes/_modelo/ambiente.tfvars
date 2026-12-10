@@ -115,10 +115,10 @@ banco = {
   # }
 }
 
+# Entrega pelo GitHub Actions: branch, aprovação e variáveis ficam no environment do GitHub.
 cicd = {
-  provedor_repositorio = "GitHub" # repositório da APLICAÇÃO
-  repositorio_id       = "organizacao/repositorio"
-  branch               = "develop"
+  repositorio = "organizacao/repositorio" # repositório da APLICAÇÃO
+  # github_environment = "dev"            # padrão: o nome do ambiente
 }
 
 observabilidade = {

@@ -127,10 +127,9 @@ banco = {
   }
 }
 
+# Entrega pelo GitHub Actions (ADR-0013). Branch e aprovação ficam no environment do GitHub.
 cicd = {
-  provedor_repositorio = "PEND-002" # repositório da APLICAÇÃO (não este de infraestrutura)
-  repositorio_id       = "PEND-002" # ex.: "organizacao/repositorio"
-  branch               = "PEND-002" # ex.: "develop"
+  repositorio = "PEND-002" # repositório da APLICAÇÃO no GitHub, ex.: "organizacao/repositorio"
 }
 
 observabilidade = {

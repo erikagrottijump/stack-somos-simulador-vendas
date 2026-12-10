@@ -43,6 +43,13 @@ Mudanças em contratos de módulos (inputs/outputs) devem ser marcadas com **[CO
 - Regras numeradas R1 a R11 (`CONTRIBUTING.md`), contrato do arquivo de ambiente, `scripts/verificar_repositorio.py`, CI de validação no GitHub, template de PR e CODEOWNERS.
 
 ### Alterado
+- **[CONTRATO]** Entrega pelo **GitHub Actions** no lugar do CodePipeline ([ADR-0013](docs/adr/0013-arquitetura-de-referencia-v4.md)):
+  - módulo `cicd`: removidos CodePipeline, CodeBuild, CodeConnections e as entradas `repositorio`, `arquitetura`, `tipo_computacao_build`, `aprovacao_manual` e `retencao_logs_dias`; nova entrada `github` e role assumida por OIDC; outputs `pipeline_nome`, `conexao_arn` e `conexao_status` substituídos por `github_role_arn` e `prefixo_revisoes`;
+  - arquivo de ambiente: `cicd` passa a ter `repositorio` e `github_environment` (saem `provedor_repositorio`, `repositorio_id`, `branch`, `conexao_arn`, `buildspec` e `aprovacao_manual`); aprovação manual e branch ficam no environment do GitHub;
+  - stack `conta`: provedor OIDC do GitHub (`governanca_conta.criar_provedor_oidc_github`, padrão `true`); a stack `aplicacao` exige que ele exista;
+  - stack `aplicacao`: output `pipeline` substituído por `github_actions`;
+  - aplicação: `buildspec.yml` substituído por `.github/workflows/entrega.yml` em `templates/aplicacao`, com etapa reservada ao Veracode (PEND-025).
+- Módulo `ecr`: a imagem implantada recebe a tag `implantado-*` e não expira pela contagem geral (nova entrada `manter_imagens_implantadas`, padrão 10).
 - ADR-0013 aceita (2026-12-10): a ADR-0002 passa a `Substituída por ADR-0013` e a [estimativa de 2026-12-09](docs/custos/estimativa-2026-12-09.md) passa a valer.
 - **[CONTRATO]** Novo módulo `waf` (AWS WAF no ALB: regras gerenciadas da AWS, limite por IP, logs com cookie e authorization ocultados) e campo `acesso.waf` no arquivo de ambiente, **ligado por padrão** ([ADR-0013](docs/adr/0013-arquitetura-de-referencia-v4.md)). `somos/dev.tfvars` em `modo = "contar"`; `somos/prd.tfvars` bloqueando. Novo output `waf` na stack `aplicacao`.
 - `implantacoes/somos/prd.tfvars` conforme a arquitetura v4.0 ([ADR-0013](docs/adr/0013-arquitetura-de-referencia-v4.md)): RDS Multi-AZ, 2 instâncias fixas (1 por zona) e até 3 com escalonamento, 1 NAT Gateway por zona.

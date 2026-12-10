@@ -21,7 +21,7 @@ Usuários SOMOS → **Route 53** (DNS) → **ALB** (HTTPS com certificado **ACM*
 | Aplicação e motor de cálculo | EC2 + Auto Scaling Group | Frontend, APIs, motor de cálculo, importações e PDFs | `modules/computacao` | Implementado (PEND-010, PEND-012) |
 | Persistência e documentos | RDS PostgreSQL (Single-AZ) | Simulações, catálogo, premissas, carteiras, aprovações | `modules/banco-dados` | Implementado (PEND-008) |
 | Persistência e documentos | S3 | Entradas, templates, PDFs e exportações (versionado) | `modules/s3-bucket` (via `stacks/aplicacao`) | Implementado |
-| Engenharia e implantação | CodePipeline, CodeBuild, ECR, CodeDeploy | CI/CD da aplicação | `modules/ecr`, `modules/cicd` | Implementado (PEND-002) |
+| Engenharia e implantação | GitHub Actions (fora da AWS), ECR, CodeDeploy | CI/CD da aplicação ([ADR-0013](../adr/0013-arquitetura-de-referencia-v4.md)) | `modules/ecr`, `modules/cicd`, provedor OIDC na stack `conta` | Implementado (PEND-002, PEND-025) |
 | Controles transversais | IAM | Menor privilégio | em cada módulo (roles por serviço) | Implementado |
 | Controles transversais | Secrets Manager | Credenciais (RDS, Zoho, OIDC) | `modules/segredos`, RDS gerenciado, `modules/alb` (OIDC) | Implementado |
 | Controles transversais | CloudWatch | Logs e métricas | `modules/observabilidade` | Implementado |

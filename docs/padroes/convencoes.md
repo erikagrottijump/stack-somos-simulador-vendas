@@ -10,9 +10,9 @@ Padrão: `<prefixo>-<ambiente>-<componente>[-<qualificador>]`
 |---|---|---|
 | prefixo | 2 a 16 caracteres, `^[a-z][a-z0-9-]{1,15}$` | `simvendas` |
 | ambiente | 2 a 8 caracteres, `^[a-z][a-z0-9]{1,7}$` | `dev`, `hml`, `prd` |
-| componente | definido no módulo | `alb`, `aplicacao`, `banco`, `pipeline` |
+| componente | definido no módulo | `alb`, `aplicacao`, `banco`, `github-actions` |
 
-Os limites existem porque ALB e target group aceitam até 32 caracteres e a conexão CodeConnections também. Com prefixo 16 + ambiente 8, todos os nomes cabem.
+Os limites existem porque ALB e target group aceitam até 32 caracteres. Com prefixo 16 + ambiente 8, todos os nomes cabem.
 
 Exemplos: `simvendas-dev-alb`, `simvendas-prd-banco`, `simvendas-hml-subnet-aplicacao-us-east-1a`.
 

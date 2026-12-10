@@ -230,18 +230,20 @@ module "computacao" {
 
 # ================================================================ Entrega
 
+# Provedor OIDC do GitHub, criado uma vez por conta na stack "conta" (ADR-0013).
+data "aws_iam_openid_connect_provider" "github" {
+  url = "https://token.actions.githubusercontent.com"
+}
+
 module "cicd" {
   source = "../../modules/cicd"
 
-  nome_base   = local.nome_base
-  arquitetura = var.computacao.arquitetura
+  nome_base = local.nome_base
 
-  repositorio = {
-    provedor    = var.cicd.provedor_repositorio
-    id          = var.cicd.repositorio_id
-    branch      = var.cicd.branch
-    conexao_arn = var.cicd.conexao_arn
-    buildspec   = var.cicd.buildspec
+  github = {
+    provedor_oidc_arn = data.aws_iam_openid_connect_provider.github.arn
+    repositorio       = var.cicd.repositorio
+    environment       = coalesce(var.cicd.github_environment, var.ambiente)
   }
 
   ecr = {
@@ -259,6 +261,4 @@ module "cicd" {
     target_group_nome = module.alb.target_group_nome
     configuracao      = var.cicd.configuracao_deploy
   }
-
-  aprovacao_manual = var.cicd.aprovacao_manual
 }

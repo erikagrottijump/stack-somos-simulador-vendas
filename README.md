@@ -43,7 +43,7 @@ Arquitetura **enxuta** (menor custo), aprovada na [ADR-0002](docs/adr/0002-arqui
 | Aplicação | EC2 em Auto Scaling Group, contêiner com frontend, APIs e motor de cálculo | [`computacao`](infra/modules/computacao) |
 | Dados | RDS PostgreSQL, S3 (documentos, PDFs, exportações) | [`banco-dados`](infra/modules/banco-dados), [`s3-bucket`](infra/modules/s3-bucket) |
 | Rede | VPC em 3 camadas (pública, aplicação, dados) em 2 AZs, NAT, flow logs | [`rede`](infra/modules/rede) |
-| Entrega | CodePipeline → CodeBuild → ECR → CodeDeploy | [`cicd`](infra/modules/cicd), [`ecr`](infra/modules/ecr) |
+| Entrega | GitHub Actions (OIDC) → ECR → CodeDeploy | [`cicd`](infra/modules/cicd), [`ecr`](infra/modules/ecr) |
 | Controles | IAM, Secrets Manager, CloudWatch, CloudTrail, Budgets | [`segredos`](infra/modules/segredos), [`observabilidade`](infra/modules/observabilidade), stack `conta` |
 
 Detalhes e rastreabilidade de cada bloco do diagrama até o código: [visão geral](docs/arquitetura/visao-geral.md).
@@ -119,7 +119,7 @@ Provisionamento completo, com `apply` e primeiro deploy: **[runbook de implanta�
 │   ├── _modelo/ambiente.tfvars     modelo para qualquer ambiente novo
 │   └── somos/                      dev.tfvars, prd.tfvars
 ├── scripts/                        execução e verificações (ver "Ferramentas")
-├── templates/aplicacao/            buildspec, appspec e scripts para o repositório da APLICAÇÃO
+├── templates/aplicacao/            workflow do GitHub Actions, appspec e scripts para o repositório da APLICAÇÃO
 ├── docs/
 │   ├── estado-atual.md             COMECE AQUI: situação, prontidão, próximos passos
 │   ├── adr/                        decisões de arquitetura (ADR-0001 a 0013)
@@ -199,7 +199,7 @@ Mapeamento linha a linha e divergências: [estimativa de custos](docs/custos/est
 | [Runbook de implantação](docs/operacao/runbook-implantacao.md) | Passo a passo de provisionamento e primeiro deploy |
 | [Visão geral da arquitetura](docs/arquitetura/visao-geral.md) | Diagrama → código, riscos aceitos |
 | [Convenções](docs/padroes/convencoes.md) | Nomes, tags e padrões de código |
-| [Modelos para a aplicação](templates/aplicacao/README.md) | buildspec, appspec e scripts de deploy |
+| [Modelos para a aplicação](templates/aplicacao/README.md) | workflow do GitHub Actions, appspec e scripts de deploy |
 | [CHANGELOG](CHANGELOG.md) | Histórico de mudanças |
 
 ## Responsáveis

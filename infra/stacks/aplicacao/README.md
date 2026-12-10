@@ -1,13 +1,13 @@
 # Stack `aplicacao`
 
 ## Responsabilidade
-Compõe **um ambiente** completo da arquitetura v2 ([ADR-0002](../../../docs/adr/0002-arquitetura-enxuta-ec2-rds.md)):
+Compõe **um ambiente** completo da arquitetura v4.0 ([ADR-0013](../../../docs/adr/0013-arquitetura-de-referencia-v4.md)):
 
 ```
-rede ─┬─ alb (+ certificado, registro DNS) ── computacao (EC2/ASG) ── banco-dados (RDS)
+rede ─┬─ alb (+ certificado, registro DNS, waf) ── computacao (EC2/ASG) ── banco-dados (RDS)
       │                                         │
       └─ buckets: documentos, artefatos, logs   ├─ ecr, segredos, observabilidade
-                                                └─ cicd (CodePipeline → CodeBuild → CodeDeploy)
+                                                └─ cicd (role do GitHub Actions → CodeDeploy)
 ```
 
 ## Execução

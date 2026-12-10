@@ -11,7 +11,7 @@ O que a infraestrutura **garante** à aplicação e o que a aplicação **precis
 | Health check | `GET ${APP_HEALTH_CHECK}` (padrão `/health`) responde 2xx/3xx **sem autenticação** e sem depender de serviços externos lentos |
 | Estado | Sem estado local (stateless): arquivos em S3, dados no RDS. Instâncias podem ser substituídas a qualquer momento |
 | Logs | Escritos em stdout/stderr (vão para o CloudWatch via driver `awslogs`) |
-| Deploy | `buildspec.yml`, `appspec.yml` e `scripts/` conforme [templates/aplicacao](../../templates/aplicacao/) |
+| Deploy | `.github/workflows/entrega.yml`, `appspec.yml` e `scripts/` conforme [templates/aplicacao](../../templates/aplicacao/), com um environment do GitHub por ambiente ([ADR-0013](../adr/0013-arquitetura-de-referencia-v4.md)) |
 | Migrações de banco | Responsabilidade da aplicação, idempotentes (executadas no start ou em etapa própria) |
 
 ## 2. O que a infraestrutura fornece

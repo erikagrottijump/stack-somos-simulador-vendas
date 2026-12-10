@@ -13,6 +13,11 @@ output "bucket_cloudtrail" {
   value       = try(module.bucket_cloudtrail[0].nome, null)
 }
 
+output "provedor_oidc_github_arn" {
+  description = "ARN do provedor OIDC do GitHub Actions (nulo se não criado por esta stack)."
+  value       = try(aws_iam_openid_connect_provider.github[0].arn, null)
+}
+
 output "orcamento_nome" {
   description = "Nome do orçamento mensal."
   value       = aws_budgets_budget.conta.name

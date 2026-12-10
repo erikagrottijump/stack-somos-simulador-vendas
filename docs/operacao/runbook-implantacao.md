@@ -51,17 +51,26 @@ scripts/tf.sh $A aplicacao apply aplicacao.tfplan
 ### Primeiro deploy
 Sem nenhuma revisão implantada, a instância não responde ao health check. Com `tipo_verificacao_saude = "ELB"`, o ASG substituiria instâncias em loop. Por isso:
 1. No **primeiro** apply do ambiente, use `computacao = { tipo_verificacao_saude = "EC2", ... }`.
-2. Conclua os passos pós-apply abaixo e execute o pipeline com sucesso.
+2. Conclua os passos pós-apply abaixo e faça um deploy com sucesso pelo GitHub Actions.
 3. Volte para `"ELB"` (ou remova a chave) e aplique de novo.
 
 ### Pós-apply
-1. **Conexão com o repositório:** no console, abra Developer Tools → Settings → Connections, selecione `<prefixo>-<ambiente>-repo` (status `PENDING`) e clique em *Update pending connection* para autorizar no provedor Git.
+1. **GitHub Actions:** configure o environment do ambiente conforme [abaixo](#configurar-o-github-actions).
 2. **Segredos da aplicação:** preencha os valores (output `segredos_aplicacao`):
    `aws secretsmanager put-secret-value --secret-id <arn> --secret-string '<json>'`
 3. **Alarmes:** cada e-mail em `observabilidade.emails_alarme` precisa confirmar a inscrição do SNS.
 4. **DNS externo:** se o domínio não estiver no Route 53 desta conta, crie o CNAME `<dominio>` → output `alb_dns`.
 5. **Liberações de terceiros:** informe ao CRM os IPs do output `nat_ips_publicos`, se exigido.
-6. Execute o pipeline: `aws codepipeline start-pipeline-execution --name <prefixo>-<ambiente>-pipeline`.
+6. Faça o deploy: push no branch do ambiente, ou *Actions → entrega → Run workflow* no repositório da aplicação.
+
+### Configurar o GitHub Actions
+Uma vez por ambiente ([ADR-0013](../adr/0013-arquitetura-de-referencia-v4.md)). Requer acesso de administrador ao repositório da aplicação.
+1. Copie os arquivos de [templates/aplicacao](../../templates/aplicacao/) para o repositório da aplicação.
+2. Em *Settings → Environments*, crie o environment com o nome de `github_actions.environment` (output da stack).
+3. Em *Environment variables*, crie cada variável do output `github_actions` (`AWS_REGION`, `AWS_ROLE_ARN`, `ECR_REPOSITORIO`, `BUCKET_ARTEFATOS`, `PREFIXO_REVISOES`, `CODEDEPLOY_APLICACAO`, `CODEDEPLOY_GRUPO`):
+   `scripts/tf.sh $A aplicacao output github_actions`
+4. **Produção:** em *Deployment protection rules*, ligue *Required reviewers* (aprovação manual) e restrinja *Deployment branches* a `main`.
+5. Nenhum secret de AWS: a role é assumida por OIDC e só aceita este repositório e este environment.
 
 ## Trocar a senha do banco
 A senha é fixa ([ADR-0012](../adr/0012-senha-fixa-do-banco-fora-do-estado.md)). Para trocá-la, por exemplo após um vazamento:

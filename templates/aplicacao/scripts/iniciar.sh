@@ -7,7 +7,7 @@ set -a
 source /etc/aplicacao/ambiente.env
 set +a
 
-# Imagem gerada pelo buildspec.
+# Imagem gerada pelo workflow de entrega (.github/workflows/entrega.yml).
 source /opt/aplicacao/revisao/imagem.env
 
 REGISTRO="${IMAGEM_URI%%/*}"

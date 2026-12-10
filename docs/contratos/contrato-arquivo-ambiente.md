@@ -45,6 +45,7 @@ Legenda: **Obr.** = obrigatório · **Stack** = `B` bootstrap, `C` conta, `A` ap
 | `cloudtrail.habilitar` | bool | Não | `true` | C | `false` só se a organização já tiver trilha na conta |
 | `cloudtrail.retencao_dias` | número | Não | `365` | C | |
 | `habilitar_guardduty` | bool | Não | `false` | C | Custo variável, fora do diagrama |
+| `criar_provedor_oidc_github` | bool | Não | `true` | C | Provedor OIDC do GitHub Actions ([ADR-0013](../adr/0013-arquitetura-de-referencia-v4.md)). `false` se a conta já o tiver; a stack `aplicacao` exige que exista |
 
 ## 4. Ambiente
 
@@ -120,12 +121,8 @@ Legenda: **Obr.** = obrigatório · **Stack** = `B` bootstrap, `C` conta, `A` ap
 ### `cicd`
 | Campo | Tipo | Obr. | Padrão | Regra |
 |---|---|---|---|---|
-| `provedor_repositorio` | `GitHub` \| `GitLab` \| `Bitbucket` \| `GitHubEnterpriseServer` \| `GitLabSelfManaged` | Sim | — | Repositório da **aplicação** |
-| `repositorio_id` | texto | Sim | — | `organizacao/repositorio` |
-| `branch` | texto | Sim | — | Branch que dispara o pipeline |
-| `conexao_arn` | ARN | Não | criar | Conexão CodeConnections existente |
-| `buildspec` | texto | Não | `buildspec.yml` | |
-| `aprovacao_manual` | bool | Não | `false` | `true` em produção |
+| `repositorio` | texto | Sim | — | Repositório da **aplicação** no GitHub: `organizacao/repositorio` ([ADR-0013](../adr/0013-arquitetura-de-referencia-v4.md)) |
+| `github_environment` | texto | Não | nome do ambiente | Environment do GitHub cujo job pode implantar. Branch e aprovação manual são configurados nele, no GitHub |
 | `configuracao_deploy` | texto | Não | `CodeDeployDefault.OneAtATime` | |
 
 ### `observabilidade`

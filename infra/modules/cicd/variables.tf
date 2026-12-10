@@ -1,39 +1,25 @@
 variable "nome_base" {
-  description = "Prefixo de nomes dos recursos (<prefixo>-<ambiente>). Máximo de 27 caracteres (limite da conexão de repositório)."
+  description = "Prefixo de nomes dos recursos (<prefixo>-<ambiente>)."
   type        = string
-
-  validation {
-    condition     = length(var.nome_base) <= 27
-    error_message = "nome_base deve ter no máximo 27 caracteres."
-  }
 }
 
-variable "repositorio" {
-  description = "Repositório Git da aplicação. PEND-002."
+variable "github" {
+  description = "Origem das entregas: repositório da aplicação e environment do GitHub que podem assumir a role. PEND-002."
   type = object({
-    provedor    = string           # GitHub | GitLab | Bitbucket | GitHubEnterpriseServer | GitLabSelfManaged
-    id          = string           # ex.: "organizacao/repositorio"
-    branch      = string           # branch que dispara o pipeline
-    conexao_arn = optional(string) # conexão CodeConnections existente; nulo = criar
-    buildspec   = optional(string, "buildspec.yml")
+    provedor_oidc_arn = string # provedor token.actions.githubusercontent.com da conta (stack conta)
+    repositorio       = string # "organizacao/repositorio"
+    environment       = string # environment do GitHub declarado no job de entrega
   })
 
   validation {
-    condition     = contains(["GitHub", "GitLab", "Bitbucket", "GitHubEnterpriseServer", "GitLabSelfManaged"], var.repositorio.provedor)
-    error_message = "provedor deve ser GitHub, GitLab, Bitbucket, GitHubEnterpriseServer ou GitLabSelfManaged."
+    condition     = can(regex("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", var.github.repositorio))
+    error_message = "github.repositorio deve estar no formato organizacao/repositorio."
   }
-}
 
-variable "arquitetura" {
-  description = "Arquitetura da imagem: 'x86_64' ou 'arm64'. Deve ser igual à das instâncias."
-  type        = string
-  default     = "x86_64"
-}
-
-variable "tipo_computacao_build" {
-  description = "Tamanho do ambiente CodeBuild."
-  type        = string
-  default     = "BUILD_GENERAL1_SMALL"
+  validation {
+    condition     = can(regex("^[A-Za-z0-9_.-]+$", var.github.environment))
+    error_message = "github.environment deve conter só letras, números, '.', '_' ou '-'."
+  }
 }
 
 variable "ecr" {
@@ -45,11 +31,17 @@ variable "ecr" {
 }
 
 variable "bucket_artefatos" {
-  description = "Bucket de artefatos do pipeline e revisões do CodeDeploy."
+  description = "Bucket das revisões do CodeDeploy."
   type = object({
     nome = string
     arn  = string
   })
+}
+
+variable "prefixo_revisoes" {
+  description = "Prefixo, no bucket de artefatos, onde o workflow grava as revisões (a role do GitHub só grava nele)."
+  type        = string
+  default     = "revisoes"
 }
 
 variable "implantacao" {
@@ -59,16 +51,4 @@ variable "implantacao" {
     target_group_nome = string
     configuracao      = optional(string, "CodeDeployDefault.OneAtATime")
   })
-}
-
-variable "aprovacao_manual" {
-  description = "Inclui estágio de aprovação manual antes do deploy (recomendado em produção)."
-  type        = bool
-  default     = false
-}
-
-variable "retencao_logs_dias" {
-  description = "Retenção dos logs de build."
-  type        = number
-  default     = 30
 }

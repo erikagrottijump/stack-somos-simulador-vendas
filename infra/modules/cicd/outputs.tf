@@ -1,16 +1,6 @@
-output "pipeline_nome" {
-  description = "Nome do pipeline."
-  value       = aws_codepipeline.this.name
-}
-
-output "conexao_arn" {
-  description = "ARN da conexão com o repositório."
-  value       = local.conexao_arn
-}
-
-output "conexao_status" {
-  description = "Status da conexão. PENDING exige aprovação no console (ver runbook)."
-  value       = try(aws_codeconnections_connection.this[0].connection_status, "EXISTENTE")
+output "github_role_arn" {
+  description = "Role assumida pelo GitHub Actions (variável AWS_ROLE_ARN do environment)."
+  value       = aws_iam_role.github.arn
 }
 
 output "codedeploy_aplicacao" {
@@ -21,4 +11,9 @@ output "codedeploy_aplicacao" {
 output "codedeploy_grupo" {
   description = "Nome do deployment group."
   value       = aws_codedeploy_deployment_group.this.deployment_group_name
+}
+
+output "prefixo_revisoes" {
+  description = "Prefixo das revisões no bucket de artefatos."
+  value       = var.prefixo_revisoes
 }

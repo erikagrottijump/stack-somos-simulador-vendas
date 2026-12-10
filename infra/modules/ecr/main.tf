@@ -9,6 +9,12 @@ variable "manter_ultimas_imagens" {
   default     = 30
 }
 
+variable "manter_imagens_implantadas" {
+  description = "Imagens com tag 'implantado-*' (já implantadas) mantidas. Ficam fora da contagem de manter_ultimas_imagens, para a imagem em uso nunca expirar."
+  type        = number
+  default     = 10
+}
+
 variable "dias_expirar_sem_tag" {
   description = "Dias até expirar imagens sem tag."
   type        = number
@@ -53,7 +59,20 @@ resource "aws_ecr_lifecycle_policy" "this" {
         action = { type = "expire" }
       },
       {
+        # Uma imagem que casa com esta regra não pode ser expirada pelas de menor prioridade:
+        # a imagem em uso (marcada pelo workflow de entrega) não sai pela regra 3.
         rulePriority = 2
+        description  = "Manter as ultimas imagens implantadas"
+        selection = {
+          tagStatus     = "tagged"
+          tagPrefixList = ["implantado-"]
+          countType     = "imageCountMoreThan"
+          countNumber   = var.manter_imagens_implantadas
+        }
+        action = { type = "expire" }
+      },
+      {
+        rulePriority = 3
         description  = "Manter as ultimas imagens"
         selection = {
           tagStatus   = "any"

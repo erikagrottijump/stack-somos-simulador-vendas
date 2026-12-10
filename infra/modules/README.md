@@ -13,7 +13,7 @@ Padrão de contrato: [docs/contratos/contrato-modulos.md](../../docs/contratos/c
 | [`banco-dados`](banco-dados/) | Persistência: RDS PostgreSQL | aplicacao |
 | [`ecr`](ecr/) | Engenharia: Amazon ECR | aplicacao |
 | [`segredos`](segredos/) | Controles: Secrets Manager | aplicacao |
-| [`cicd`](cicd/) | Engenharia: CodePipeline, CodeBuild, CodeDeploy | aplicacao |
+| [`cicd`](cicd/) | Engenharia: role do GitHub Actions (OIDC) e CodeDeploy | aplicacao |
 | [`observabilidade`](observabilidade/) | Controles: CloudWatch (logs, alarmes) | aplicacao |
 
-CloudTrail e Budgets ficam na stack [`baseline-conta`](../stacks/baseline-conta/), porque pertencem à conta e não a um ambiente.
+CloudTrail, Budgets e o provedor OIDC do GitHub ficam na stack [`baseline-conta`](../stacks/baseline-conta/), porque pertencem à conta e não a um ambiente.

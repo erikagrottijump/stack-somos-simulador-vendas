@@ -1,0 +1,120 @@
+# Entrega da aplicação: testes -> análise de segurança -> imagem no ECR -> deploy pelo CodeDeploy.
+# Contrato: docs/contratos/contrato-aplicacao.md (repositório de infraestrutura), ADR-0013.
+#
+# Configuração no GitHub (Settings -> Environments), um environment por ambiente da AWS:
+#   - Nome igual a cicd.github_environment do arquivo do ambiente (padrão: o nome do ambiente, ex.: dev, prd).
+#   - Variáveis: copie do output "github_actions" da stack aplicacao
+#     (AWS_REGION, AWS_ROLE_ARN, ECR_REPOSITORIO, BUCKET_ARTEFATOS, PREFIXO_REVISOES, CODEDEPLOY_APLICACAO, CODEDEPLOY_GRUPO).
+#   - prd: "Required reviewers" (aprovação manual) e "Deployment branches" restrito a main.
+# Nenhuma chave de acesso: a role é assumida por OIDC e só aceita este repositório + environment.
+name: entrega
+
+on:
+  push:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: entrega-${{ github.ref_name }}
+  cancel-in-progress: false # nunca interrompe um deploy em andamento
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Ajuste aos testes da aplicação (ex.: dotnet test, npm ci && npm test).
+      - name: Testes
+        run: |
+          if [ -x scripts/testes.sh ]; then
+            scripts/testes.sh
+          else
+            echo "::warning::scripts/testes.sh não encontrado: nenhum teste executado."
+          fi
+
+  seguranca:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # PEND-025: substituir pelo passo oficial do Veracode (credenciais em secrets do repositório)
+      # com a política de bloqueio definida pela segurança da Cogna. Até lá, não bloqueia.
+      - name: Veracode
+        run: echo "::warning::Análise do Veracode ainda não configurada (PEND-025)."
+
+  entrega:
+    needs: [testes, seguranca]
+    runs-on: ubuntu-latest # imagem x86_64; para arm64 (PEND-010) use ubuntu-24.04-arm
+    # develop -> dev; main -> prd. O environment define a role, as variáveis e a aprovação.
+    environment: ${{ github.ref_name == 'main' && 'prd' || 'dev' }}
+    permissions:
+      contents: read
+      id-token: write # token OIDC para assumir a role na AWS
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Imagem
+        id: imagem
+        env:
+          ECR_REPOSITORIO: ${{ vars.ECR_REPOSITORIO }}
+        run: |
+          # Tag única por execução: o repositório ECR é imutável.
+          TAG="r${GITHUB_RUN_NUMBER}-${GITHUB_SHA::7}"
+          NOME="${ECR_REPOSITORIO#*/}"
+          if aws ecr describe-images --repository-name "$NOME" --image-ids imageTag="$TAG" >/dev/null 2>&1; then
+            echo "Imagem $TAG já existe (nova tentativa da mesma execução)."
+          else
+            docker build --pull -t "$ECR_REPOSITORIO:$TAG" .
+            docker push "$ECR_REPOSITORIO:$TAG"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "nome=$NOME" >> "$GITHUB_OUTPUT"
+
+      - name: Revisão do CodeDeploy
+        env:
+          ECR_REPOSITORIO: ${{ vars.ECR_REPOSITORIO }}
+          BUCKET: ${{ vars.BUCKET_ARTEFATOS }}
+          PREFIXO: ${{ vars.PREFIXO_REVISOES }}
+          TAG: ${{ steps.imagem.outputs.tag }}
+        run: |
+          echo "IMAGEM_URI=$ECR_REPOSITORIO:$TAG" > imagem.env
+          zip -r revisao.zip appspec.yml scripts imagem.env
+          aws s3 cp revisao.zip "s3://$BUCKET/$PREFIXO/$TAG.zip"
+
+      - name: Deploy
+        env:
+          BUCKET: ${{ vars.BUCKET_ARTEFATOS }}
+          PREFIXO: ${{ vars.PREFIXO_REVISOES }}
+          TAG: ${{ steps.imagem.outputs.tag }}
+        run: |
+          ID=$(aws deploy create-deployment \
+            --application-name "${{ vars.CODEDEPLOY_APLICACAO }}" \
+            --deployment-group-name "${{ vars.CODEDEPLOY_GRUPO }}" \
+            --s3-location "bucket=$BUCKET,key=$PREFIXO/$TAG.zip,bundleType=zip" \
+            --description "$GITHUB_REPOSITORY@${GITHUB_SHA::7} (execução $GITHUB_RUN_NUMBER)" \
+            --query deploymentId --output text)
+          echo "Deploy $ID"
+          aws deploy wait deployment-successful --deployment-id "$ID"
+
+      # A tag implantado-* protege a imagem em uso da expiração no ECR (instâncias novas a baixam).
+      - name: Marcar imagem implantada
+        env:
+          NOME: ${{ steps.imagem.outputs.nome }}
+          TAG: ${{ steps.imagem.outputs.tag }}
+        run: |
+          MANIFESTO=$(aws ecr batch-get-image --repository-name "$NOME" --image-ids imageTag="$TAG" \
+            --query 'images[0].imageManifest' --output text)
+          TIPO=$(aws ecr batch-get-image --repository-name "$NOME" --image-ids imageTag="$TAG" \
+            --query 'images[0].imageManifestMediaType' --output text)
+          aws ecr put-image --repository-name "$NOME" --image-tag "implantado-$TAG" \
+            --image-manifest "$MANIFESTO" --image-manifest-media-type "$TIPO" >/dev/null \
+            || echo "Tag implantado-$TAG já existe."

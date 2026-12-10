@@ -201,15 +201,11 @@ variable "armazenamento" {
 }
 
 variable "cicd" {
-  description = "Pipeline de entrega. PEND-002."
+  description = "Entrega pelo GitHub Actions (ADR-0013). PEND-002."
   type = object({
-    provedor_repositorio = string
-    repositorio_id       = string
-    branch               = string
-    conexao_arn          = optional(string)
-    buildspec            = optional(string, "buildspec.yml")
-    aprovacao_manual     = optional(bool, false)
-    configuracao_deploy  = optional(string, "CodeDeployDefault.OneAtATime")
+    repositorio         = string           # repositório da APLICAÇÃO no GitHub: "organizacao/repositorio"
+    github_environment  = optional(string) # environment do GitHub que pode implantar; nulo = nome do ambiente
+    configuracao_deploy = optional(string, "CodeDeployDefault.OneAtATime")
   })
 }
 

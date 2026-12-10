@@ -26,12 +26,17 @@ output "ecr_url" {
   value       = module.ecr.url
 }
 
-output "pipeline" {
-  description = "Pipeline de entrega e status da conexão com o repositório."
+output "github_actions" {
+  description = "Variáveis do environment do GitHub usado pelo workflow de entrega (templates/aplicacao/.github/workflows/entrega.yml)."
   value = {
-    nome           = module.cicd.pipeline_nome
-    conexao_arn    = module.cicd.conexao_arn
-    conexao_status = module.cicd.conexao_status
+    environment          = coalesce(var.cicd.github_environment, var.ambiente)
+    AWS_REGION           = var.regiao
+    AWS_ROLE_ARN         = module.cicd.github_role_arn
+    ECR_REPOSITORIO      = module.ecr.url
+    BUCKET_ARTEFATOS     = module.bucket_artefatos.nome
+    PREFIXO_REVISOES     = module.cicd.prefixo_revisoes
+    CODEDEPLOY_APLICACAO = module.cicd.codedeploy_aplicacao
+    CODEDEPLOY_GRUPO     = module.cicd.codedeploy_grupo
   }
 }
 
