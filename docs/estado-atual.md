@@ -30,7 +30,7 @@ Gerado por `python3 scripts/prontidao.py <arquivo> <stack>`:
 |---|---|---|
 | [PEND-002](pendencias.md) | Organização e repositório da **aplicação** no GitHub | Líder técnico / Cogna |
 | [PEND-004](pendencias.md) | CIDR da VPC sem sobreposição com a rede Cogna | Redes Cogna |
-| [PEND-006](pendencias.md) | Microsoft Entra ID para OIDC (endpoints, client ID/secret, grupos) | TI / Identidade Cogna |
+| [PEND-006](pendencias.md) | IdP corporativo para OIDC (endpoints, client ID/secret, grupos) | TI / Identidade Cogna |
 | [PEND-007](pendencias.md) | Domínio da aplicação (zona Route 53 nesta conta ou certificado existente) | TI Cogna |
 
 Valores **provisórios**, já preenchidos mas a confirmar: prefixo `simvendas` (PEND-003, não muda após o bootstrap), backup de 7 dias (PEND-008), porta 8080 e `/health` (PEND-010), NAT único (PEND-011), tamanhos da estimativa (PEND-012), hml na mesma conta do dev e branch `release` (PEND-026), GuardDuty desligado (PEND-018), Datadog desligado (PEND-024), Veracode só reservado no workflow (PEND-025).

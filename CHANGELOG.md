@@ -44,6 +44,7 @@ Mudanças em contratos de módulos (inputs/outputs) devem ser marcadas com **[CO
 - Regras numeradas R1 a R11 (`CONTRIBUTING.md`), contrato do arquivo de ambiente, `scripts/verificar_repositorio.py`, CI de validação no GitHub, template de PR e CODEOWNERS.
 
 ### Alterado
+- Documentação alinhada à revisão do desenho: IdP corporativo sem nome definido (PEND-006) e backend .NET com Java como alternativa (PEND-010). O WAF continua, embora não apareça no desenho.
 - Documentação alinhada à arquitetura v4.0: visão geral (componentes, ambientes e riscos), README, estado atual e rastreabilidade dos módulos `alb`, `banco-dados`, `computacao` e `rede`.
 - Ajustes da revisão:
   - `somos/dev.tfvars` e `hml.tfvars`: `maxima = 2` (também no agendamento da manhã), para o instance refresh subir a instância nova antes de tirar a antiga;

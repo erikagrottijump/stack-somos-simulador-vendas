@@ -8,7 +8,7 @@
 
 ## Fluxo principal
 
-Usuários SOMOS → **Route 53** (DNS) → **AWS WAF** + **ALB** (HTTPS com certificado **ACM** e autenticação **OIDC** no **Microsoft Entra ID**) → **EC2 em Auto Scaling Group**, 1 por zona (contêiner com frontend, APIs e motor de cálculo) → **RDS PostgreSQL Multi-AZ** (dados) e **S3** (documentos e arquivos).
+Usuários SOMOS → **Route 53** (DNS) → **AWS WAF** + **ALB** (HTTPS com certificado **ACM** e autenticação **OIDC** no **IdP corporativo**) → **EC2 em Auto Scaling Group**, 1 por zona (contêiner com frontend, APIs e motor de cálculo) → **RDS PostgreSQL Multi-AZ** (dados) e **S3** (documentos e arquivos).
 
 Entrega: **GitHub Actions** (testes, Veracode, imagem) → **ECR** → **CodeDeploy** nas 2 zonas. Observabilidade: **CloudWatch** (alarmes mínimos) e **Datadog** (agente nas EC2 e integração com a conta).
 
@@ -20,7 +20,7 @@ Entrega: **GitHub Actions** (testes, Veracode, imagem) → **ECR** → **CodeDep
 | Acesso | AWS Certificate Manager | Certificado TLS do domínio | `modules/certificado` | Implementado (PEND-007) |
 | Acesso | AWS WAF | Regras gerenciadas e limite por IP no ALB | `modules/waf` | Implementado (dev em modo `contar`) |
 | Acesso | Application Load Balancer | Entrada HTTPS nas 2 zonas e autenticação OIDC | `modules/alb` | Implementado (PEND-006) |
-| Ambiente Cogna | Microsoft Entra ID | IdP corporativo: SSO, MFA e grupos de acesso | — (externo) | PEND-006 |
+| Ambiente Cogna | IdP corporativo (provável Microsoft Entra ID) | SSO, MFA e grupos de acesso | — (externo; qualquer IdP OIDC) | PEND-006 |
 | Zonas A e B | EC2 + Auto Scaling Group | Frontend, APIs, motor de cálculo, importações e PDFs; mínimo de 2 instâncias, 1 por zona, no prd | `modules/computacao` | Implementado (PEND-010, PEND-012) |
 | Zonas A e B | RDS PostgreSQL Multi-AZ | Primário e standby com failover automático; backups automáticos | `modules/banco-dados` | Implementado (PEND-008) |
 | Zonas A e B | NAT Gateway | Saída para APIs externas autorizadas, 1 por zona no prd | `modules/rede` | Implementado (PEND-011) |

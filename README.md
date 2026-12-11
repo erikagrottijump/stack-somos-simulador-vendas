@@ -39,7 +39,7 @@ Arquitetura de referência **v4.0** (Multi-AZ com ferramentas corporativas), apr
 
 | Camada | Serviços | Módulo |
 |---|---|---|
-| Acesso | Route 53, ACM, AWS WAF, Application Load Balancer com autenticação OIDC no Microsoft Entra ID | [`certificado`](infra/modules/certificado), [`waf`](infra/modules/waf), [`alb`](infra/modules/alb) |
+| Acesso | Route 53, ACM, AWS WAF, Application Load Balancer com autenticação OIDC no IdP corporativo | [`certificado`](infra/modules/certificado), [`waf`](infra/modules/waf), [`alb`](infra/modules/alb) |
 | Aplicação | EC2 em Auto Scaling Group (no prd, mínimo de 2, 1 por zona), contêiner com frontend, APIs e motor de cálculo | [`computacao`](infra/modules/computacao) |
 | Dados | RDS PostgreSQL (Multi-AZ no prd), S3 (documentos, PDFs, exportações) | [`banco-dados`](infra/modules/banco-dados), [`s3-bucket`](infra/modules/s3-bucket) |
 | Rede | VPC em 3 camadas (pública, aplicação, dados) em 2 AZs, NAT (1 por zona no prd), flow logs | [`rede`](infra/modules/rede) |
